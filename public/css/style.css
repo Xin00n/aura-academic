@@ -1,0 +1,1125 @@
+/* Aura Improvement - Linear.app Dark Luxury Design System (from awesome-design-md) */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ==========================================================================
+   5 DYNAMIC LUXURY THEMES SYSTEM (For Mahasiswa & Admin Dashboard)
+   Enhanced with WCAG AA/AAA High-Contrast Typography
+   ========================================================================== */
+
+/* Global Default (Linear Dark Signature) */
+:root {
+  --canvas: #08090c;
+  --canvas-rgb: 8, 9, 12;
+  --surface-1: #0f1015;
+  --surface-2: #15161e;
+  --surface-3: #1c1d27;
+  --surface-4: #232532;
+  --hairline: #23252a;
+  --hairline-strong: #34343a;
+  --primary: #5e6ad2;
+  --primary-hover: #717ded;
+  --primary-focus: #505cb8;
+  --theme-accent: #6366f1;
+  --theme-glow: rgba(94, 106, 210, 0.4);
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --ink-subtle: #ffffff;
+  --ink-tertiary: #ffffff;
+}
+
+/* Theme 1: Cyber Violet (Default Linear Signature for App Container) */
+#app-container[data-theme="cyber-violet"] {
+  --canvas: #08090c;
+  --canvas-rgb: 8, 9, 12;
+  --surface-1: #0f1015;
+  --surface-2: #15161e;
+  --surface-3: #1c1d27;
+  --surface-4: #232532;
+  --hairline: #23252a;
+  --hairline-strong: #34343a;
+  --primary: #5e6ad2;
+  --primary-hover: #717ded;
+  --primary-focus: #505cb8;
+  --theme-accent: #6366f1;
+  --theme-glow: rgba(94, 106, 210, 0.4);
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --ink-subtle: #ffffff;
+  --ink-tertiary: #ffffff;
+}
+
+/* Theme 2: Emerald Matrix (Cyberpunk Aurora for App Container) */
+#app-container[data-theme="emerald-matrix"] {
+  --canvas: #040a07;
+  --canvas-rgb: 4, 10, 7;
+  --surface-1: #08130d;
+  --surface-2: #0e1c14;
+  --surface-3: #14271c;
+  --surface-4: #1b3225;
+  --hairline: #183324;
+  --hairline-strong: #234c35;
+  --primary: #10b981;
+  --primary-hover: #34d399;
+  --primary-focus: #059669;
+  --theme-accent: #10b981;
+  --theme-glow: rgba(16, 185, 129, 0.4);
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --ink-subtle: #ffffff;
+  --ink-tertiary: #ffffff;
+}
+
+/* Theme 3: Solar Flare / Amber Sovereign (Prestige Sigma Gold & Amber for App Container) */
+#app-container[data-theme="solar-flare"],
+#app-container[data-theme="amber-sovereign"] {
+  --canvas: #0a0703;
+  --canvas-rgb: 10, 7, 3;
+  --surface-1: #140e06;
+  --surface-2: #1d150b;
+  --surface-3: #261d10;
+  --surface-4: #332715;
+  --hairline: #302210;
+  --hairline-strong: #4a3419;
+  --primary: #f59e0b;
+  --primary-hover: #fbbf24;
+  --primary-focus: #d97706;
+  --theme-accent: #f59e0b;
+  --theme-glow: rgba(245, 158, 11, 0.4);
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --ink-subtle: #ffffff;
+  --ink-tertiary: #ffffff;
+}
+
+/* Theme 4: Synthwave Sunset / Crimson Nebula (Tokyo Neon Magenta & Cyan for App Container) */
+#app-container[data-theme="synthwave-sunset"],
+#app-container[data-theme="crimson-nebula"] {
+  --canvas: #0c0612;
+  --canvas-rgb: 12, 6, 18;
+  --surface-1: #150b20;
+  --surface-2: #1e0f2c;
+  --surface-3: #2a153d;
+  --surface-4: #371a4f;
+  --hairline: #34164b;
+  --hairline-strong: #4e2170;
+  --primary: #ec4899;
+  --primary-hover: #f472b6;
+  --primary-focus: #db2777;
+  --theme-accent: #ec4899;
+  --theme-glow: rgba(236, 72, 153, 0.4);
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --ink-subtle: #ffffff;
+  --ink-tertiary: #ffffff;
+}
+
+/* Theme 5: Ocean Abyss / Cobalt Frost (Deep Arctic Blue & Glacier Sapphire for App Container) */
+#app-container[data-theme="ocean-abyss"],
+#app-container[data-theme="cobalt-frost"] {
+  --canvas: #030914;
+  --canvas-rgb: 3, 9, 20;
+  --surface-1: #071224;
+  --surface-2: #0b1a33;
+  --surface-3: #112546;
+  --surface-4: #17315b;
+  --hairline: #162f57;
+  --hairline-strong: #20457d;
+  --primary: #0ea5e9;
+  --primary-hover: #38bdf8;
+  --primary-focus: #0284c7;
+  --theme-accent: #0ea5e9;
+  --theme-glow: rgba(14, 165, 233, 0.4);
+  --ink: #ffffff;
+  --ink-muted: #ffffff;
+  --ink-subtle: #ffffff;
+  --ink-tertiary: #ffffff;
+}
+
+/* Theme 6: Pure Light / White Mode (Clean Minimalist Apple & Linear Light for App Container) */
+#app-container[data-theme="pure-light"] {
+  --canvas: #f8fafc;
+  --canvas-rgb: 248, 250, 252;
+  --surface-1: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --surface-4: #cbd5e1;
+  --hairline: #e2e8f0;
+  --hairline-strong: #cbd5e1;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-focus: #3730a3;
+  --theme-accent: #4f46e5;
+  --theme-glow: rgba(79, 70, 229, 0.20);
+  --ink: #0f172a;
+  --ink-muted: #334155;
+  --ink-subtle: #475569;
+  --ink-tertiary: #64748b;
+}
+
+/* Landing Page Isolation: Guaranteed to NEVER be affected by Dashboard Themes */
+#landing-page-container {
+  --canvas: #08090c !important;
+  --canvas-rgb: 8, 9, 12 !important;
+  --surface-1: #0f1015 !important;
+  --surface-2: #15161e !important;
+  --surface-3: #1c1d27 !important;
+  --surface-4: #232532 !important;
+  --hairline: #23252a !important;
+  --hairline-strong: #34343a !important;
+  --primary: #5e6ad2 !important;
+  --primary-hover: #717ded !important;
+  --primary-focus: #505cb8 !important;
+  --theme-accent: #6366f1 !important;
+  --theme-glow: rgba(94, 106, 210, 0.4) !important;
+  --ink: #ffffff !important;
+  --ink-muted: #ffffff !important;
+  --ink-subtle: #ffffff !important;
+  --ink-tertiary: #ffffff !important;
+  background-color: #08090c !important;
+}
+
+/* Dynamic Theme UI Overrides (Strictly scoped to #app-container) */
+#app-container[data-theme] {
+  background-color: var(--canvas) !important;
+}
+
+#app-container[data-theme] aside#sidebar {
+  background-color: rgba(var(--canvas-rgb), 0.94) !important;
+  border-color: var(--hairline) !important;
+  backdrop-filter: blur(20px);
+}
+#app-container[data-theme] aside#sidebar .border-b,
+#app-container[data-theme] aside#sidebar .border-t {
+  border-color: var(--hairline) !important;
+}
+
+#app-container[data-theme] header {
+  background-color: rgba(var(--canvas-rgb), 0.85) !important;
+  border-color: var(--hairline) !important;
+  backdrop-filter: blur(20px);
+}
+
+#app-container[data-theme] .linear-panel,
+#app-container[data-theme] .bg-\[\#0f1015\] {
+  background-color: rgba(var(--canvas-rgb), 0.90) !important;
+  border-color: var(--hairline) !important;
+  backdrop-filter: blur(16px);
+}
+
+#app-container[data-theme] .linear-panel-elevated,
+#app-container[data-theme] .bg-\[\#15161e\] {
+  background-color: var(--surface-2) !important;
+  border-color: var(--hairline) !important;
+}
+
+#app-container[data-theme] .hover\:bg-\[\#15161e\]:hover {
+  background-color: var(--surface-2) !important;
+}
+#app-container[data-theme] .hover\:bg-\[\#1c1d27\]:hover {
+  background-color: var(--surface-3) !important;
+}
+
+#app-container[data-theme] .border-\[\#23252a\] {
+  border-color: var(--hairline) !important;
+}
+#app-container[data-theme] .border-\[\#23252a\]\/60 {
+  border-color: var(--hairline) !important;
+  opacity: 0.6;
+}
+
+#app-container[data-theme] .bg-\[\#0c0d11\] {
+  background-color: var(--canvas) !important;
+}
+
+/* Primary Accents and Glows */
+#app-container[data-theme] .bg-\[\#5e6ad2\] {
+  background-color: var(--primary) !important;
+}
+#app-container[data-theme] .hover\:bg-\[\#717ded\]:hover {
+  background-color: var(--primary-hover) !important;
+}
+#app-container[data-theme] .text-\[\#5e6ad2\],
+#app-container[data-theme] .text-\[\#828fff\] {
+  color: var(--primary-hover) !important;
+}
+#app-container[data-theme] .border-\[\#5e6ad2\]\/30,
+#app-container[data-theme] .border-\[\#5e6ad2\]\/40 {
+  border-color: var(--primary) !important;
+}
+#app-container[data-theme] .bg-\[\#5e6ad2\]\/20 {
+  background-color: var(--theme-glow) !important;
+}
+#app-container[data-theme] .shadow-\[0_0_20px_rgba\(94\,106\,210\,0\.35\)\] {
+  box-shadow: 0 0 20px var(--theme-glow) !important;
+}
+
+/* Shaders.com Dynamic Background Controls */
+#student-shader-container {
+  will-change: opacity, transform;
+  transition: opacity 0.5s ease-in-out;
+}
+#student-shader-canvas {
+  transition: opacity 0.4s ease;
+}
+
+.shader-intensity-subtle #student-shader-canvas {
+  opacity: 0.22 !important;
+}
+.shader-intensity-balanced #student-shader-canvas {
+  opacity: 0.40 !important;
+}
+.shader-intensity-vibrant #student-shader-canvas {
+  opacity: 0.65 !important;
+}
+.shader-disabled #student-shader-container {
+  display: none !important;
+}
+
+/* Theme-specific vignette gradient blends */
+#app-container[data-theme="cyber-violet"] #student-shader-overlay {
+  background: linear-gradient(to bottom, rgba(8, 9, 12, 0.45) 0%, rgba(8, 9, 12, 0.72) 45%, rgba(8, 9, 12, 0.92) 100%);
+}
+#app-container[data-theme="emerald-matrix"] #student-shader-overlay {
+  background: linear-gradient(to bottom, rgba(4, 10, 7, 0.45) 0%, rgba(4, 10, 7, 0.72) 45%, rgba(4, 10, 7, 0.92) 100%);
+}
+#app-container[data-theme="solar-flare"] #student-shader-overlay,
+#app-container[data-theme="amber-sovereign"] #student-shader-overlay {
+  background: linear-gradient(to bottom, rgba(10, 7, 3, 0.45) 0%, rgba(10, 7, 3, 0.72) 45%, rgba(10, 7, 3, 0.92) 100%);
+}
+#app-container[data-theme="synthwave-sunset"] #student-shader-overlay,
+#app-container[data-theme="crimson-nebula"] #student-shader-overlay {
+  background: linear-gradient(to bottom, rgba(12, 6, 18, 0.45) 0%, rgba(12, 6, 18, 0.72) 45%, rgba(12, 6, 18, 0.92) 100%);
+}
+#app-container[data-theme="ocean-abyss"] #student-shader-overlay,
+#app-container[data-theme="cobalt-frost"] #student-shader-overlay {
+  background: linear-gradient(to bottom, rgba(3, 9, 20, 0.45) 0%, rgba(3, 9, 20, 0.72) 45%, rgba(3, 9, 20, 0.92) 100%);
+}
+#app-container[data-theme="pure-light"] #student-shader-container,
+#app-container[data-theme="pure-light"] #student-shader-canvas {
+  display: none !important;
+}
+#app-container[data-theme="pure-light"] #student-shader-overlay {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.40) 0%, rgba(248, 250, 252, 0.92) 80%) !important;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  letter-spacing: -0.011em;
+}
+
+/* Linear Glass & Panel styles */
+.linear-panel {
+  background-color: var(--surface-1);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.linear-panel-elevated {
+  background-color: var(--surface-2);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.linear-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #e0e7ff !important;
+  background-color: rgba(94, 106, 210, 0.22);
+  border: 1px solid rgba(130, 143, 255, 0.45);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  vertical-align: middle;
+}
+
+.linear-badge i,
+.linear-badge svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.linear-btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.linear-btn-primary:hover {
+  background-color: var(--primary-hover);
+  box-shadow: 0 0 16px var(--theme-glow);
+}
+
+.linear-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.linear-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(94, 106, 210, 0.4);
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.8), 0 0 20px -2px rgba(94, 106, 210, 0.15);
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: #23252a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #34343a;
+}
+
+/* Glowing Aura score rings */
+.aura-glow-gold {
+  box-shadow: 0 0 35px rgba(245, 158, 11, 0.25);
+}
+.aura-glow-lavender {
+  box-shadow: 0 0 35px rgba(94, 106, 210, 0.3);
+}
+.aura-glow-emerald {
+  box-shadow: 0 0 35px rgba(16, 185, 129, 0.25);
+}
+
+/* Circular Timer Animation */
+.timer-circle-svg {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.timer-circle-path {
+  stroke-dasharray: 565.48;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s linear, stroke 0.3s ease;
+  filter: drop-shadow(0 0 8px rgba(94, 106, 210, 0.4));
+}
+
+/* Modal animation */
+.modal-enter {
+  animation: linearModalFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes linearModalFade {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Toast container */
+#toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  min-width: 290px;
+  max-width: 440px;
+  backdrop-filter: blur(16px);
+  animation: slideInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Priority Badges in Linear Style - High Contrast Enhanced */
+.badge-priority-tinggi {
+  background-color: rgba(244, 63, 94, 0.20) !important;
+  color: #fecdd3 !important;
+  border: 1px solid rgba(244, 63, 94, 0.45) !important;
+  font-weight: 600;
+}
+.badge-priority-sedang {
+  background-color: rgba(245, 158, 11, 0.20) !important;
+  color: #fef08a !important;
+  border: 1px solid rgba(245, 158, 11, 0.45) !important;
+  font-weight: 600;
+}
+.badge-priority-rendah {
+  background-color: rgba(14, 165, 233, 0.20) !important;
+  color: #bae6fd !important;
+  border: 1px solid rgba(14, 165, 233, 0.45) !important;
+  font-weight: 600;
+}
+
+/* Smooth Tab transitions */
+.view-section {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.18s ease-in-out;
+}
+.view-section.active {
+  display: block;
+  opacity: 1;
+}
+
+/* Linear-style subtle grid background */
+.bg-linear-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ==========================================================================
+   HIGH-CONTRAST TYPOGRAPHY & COMPONENT ENHANCEMENTS (WCAG AA/AAA Compliant)
+   Addresses user feedback: text contrast and dark background legibility
+   ========================================================================== */
+
+/* Sharp Table Headers (th) - Dark Themes Default */
+#app-container:not([data-theme="pure-light"]) th,
+#app-container:not([data-theme="pure-light"]) table th,
+#app-container:not([data-theme="pure-light"]) .linear-th {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+/* Sharp, High-Contrast Input Placeholders for Dark Themes */
+#app-container:not([data-theme="pure-light"]) ::placeholder,
+#app-container:not([data-theme="pure-light"]) input::placeholder,
+#app-container:not([data-theme="pure-light"]) textarea::placeholder,
+#app-container:not([data-theme="pure-light"]) select::placeholder,
+#app-container:not([data-theme="pure-light"]) .placeholder-zinc-500::placeholder,
+#app-container:not([data-theme="pure-light"]) .placeholder-zinc-400::placeholder {
+  color: #e2e8f0 !important;
+  opacity: 1 !important;
+}
+
+/* Card & Section Subtitles for Dark Themes */
+#app-container:not([data-theme="pure-light"]) .card-subtitle,
+#app-container:not([data-theme="pure-light"]) .panel-subtitle,
+#app-container:not([data-theme="pure-light"]) .section-subtitle,
+#app-container:not([data-theme="pure-light"]) .text-muted-contrast,
+#app-container:not([data-theme="pure-light"]) .hero-subtitle,
+#app-container:not([data-theme="pure-light"]) .page-subtitle {
+  color: #ffffff !important;
+}
+
+/* Form and Meta Labels for Dark Themes */
+#app-container:not([data-theme="pure-light"]) label.text-muted,
+#app-container:not([data-theme="pure-light"]) .label-muted,
+#app-container:not([data-theme="pure-light"]) .meta-label,
+#app-container:not([data-theme="pure-light"]) label {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+/* Universal Pure-White Text Boosters for Dark Theme Surfaces */
+#app-container:not([data-theme="pure-light"]) .text-\[\#8a8f98\],
+#app-container:not([data-theme="pure-light"]) .text-\[\#62666d\],
+#app-container:not([data-theme="pure-light"]) .text-\[\#d0d6e0\],
+#app-container:not([data-theme="pure-light"]) .text-zinc-600,
+#app-container:not([data-theme="pure-light"]) .text-zinc-500,
+#app-container:not([data-theme="pure-light"]) .text-zinc-400,
+#app-container:not([data-theme="pure-light"]) .text-zinc-300,
+#app-container:not([data-theme="pure-light"]) .text-zinc-200,
+#app-container:not([data-theme="pure-light"]) .text-slate-600,
+#app-container:not([data-theme="pure-light"]) .text-slate-500,
+#app-container:not([data-theme="pure-light"]) .text-slate-400,
+#app-container:not([data-theme="pure-light"]) .text-slate-300,
+#app-container:not([data-theme="pure-light"]) .text-gray-600,
+#app-container:not([data-theme="pure-light"]) .text-gray-500,
+#app-container:not([data-theme="pure-light"]) .text-gray-400,
+#app-container:not([data-theme="pure-light"]) .text-gray-300,
+#app-container:not([data-theme="pure-light"]) .text-neutral-500,
+#app-container:not([data-theme="pure-light"]) .text-neutral-400,
+#app-container:not([data-theme="pure-light"]) .text-neutral-300 {
+  color: #ffffff !important;
+}
+
+#app-container:not([data-theme="pure-light"]) .text-\[\#828fff\] {
+  color: #c7d2fe !important;
+}
+
+/* Ensure tinted status badges have vibrant, punchy text in Dark Themes */
+#app-container:not([data-theme="pure-light"]) .bg-violet-500\/20,
+#app-container:not([data-theme="pure-light"]) .bg-purple-500\/20,
+#app-container:not([data-theme="pure-light"]) .bg-indigo-500\/20 {
+  color: #ddd6fe !important;
+}
+#app-container:not([data-theme="pure-light"]) .bg-emerald-500\/20 {
+  color: #a7f3d0 !important;
+}
+#app-container:not([data-theme="pure-light"]) .bg-amber-500\/20 {
+  color: #fde68a !important;
+}
+#app-container:not([data-theme="pure-light"]) .bg-rose-500\/20 {
+  color: #fecdd3 !important;
+}
+#app-container:not([data-theme="pure-light"]) .bg-cyan-500\/20 {
+  color: #a5f3fc !important;
+}
+
+/* ==========================================================================
+   THEME 6: PURE LIGHT / WHITE MODE STYLING SUITE
+   Apple & Linear Light Luxury: Crisp slate typography, white cards, soft borders
+   ========================================================================== */
+
+#app-container[data-theme="pure-light"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.04) !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar .border-b,
+#app-container[data-theme="pure-light"] aside#sidebar .border-t {
+  border-color: #e2e8f0 !important;
+}
+
+#app-container[data-theme="pure-light"] header {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.05) !important;
+  backdrop-filter: blur(16px);
+}
+
+/* Panels & Cards in White Mode */
+#app-container[data-theme="pure-light"] .linear-panel,
+#app-container[data-theme="pure-light"] .bg-\[\#0f1015\],
+#app-container[data-theme="pure-light"] [class*="bg-[#0f1015]"] {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.02) !important;
+}
+
+#app-container[data-theme="pure-light"] .linear-panel-elevated {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Any inner boxes/rows that previously had dark hex backgrounds now become clean white or soft slate-50 */
+#app-container[data-theme="pure-light"] .bg-\[\#15161e\],
+#app-container[data-theme="pure-light"] [class*="bg-[#15161e]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#1c1d27]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#12131a]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#14151a]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#181924]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#1e2029]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#08090c]"]:not([class*="/0"]):not(.diagram-overlay),
+#app-container[data-theme="pure-light"] [class*="bg-[#0a0b0e]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#06070a]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#0c0d11]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#0c0d12]"],
+#app-container[data-theme="pure-light"] [class*="bg-[#090a0f]"] {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Diagram overlay must stay transparent until hovered */
+#app-container[data-theme="pure-light"] .diagram-overlay,
+#app-container[data-theme="pure-light"] [class*="bg-[#08090c]/0"] {
+  background-color: transparent !important;
+}
+#app-container[data-theme="pure-light"] .diagram-overlay:hover,
+#app-container[data-theme="pure-light"] .group:hover .diagram-overlay,
+#app-container[data-theme="pure-light"] .group:hover [class*="bg-[#08090c]/0"] {
+  background-color: rgba(15, 23, 42, 0.40) !important;
+}
+
+/* Segmented control track in White Mode (e.g. Grades semester navigator) */
+#app-container[data-theme="pure-light"] .bg-\[\#0a0b0e\],
+#app-container[data-theme="pure-light"] [class*="bg-[#0a0b0e]"] {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+#app-container[data-theme="pure-light"] [class*="bg-[#0a0b0e]"] button:not(.bg-\[\#5e6ad2\]):not(.semester-tab-active) {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* Task items, schedules & list rows in White Mode (eliminate black/dark grey boxes) */
+#app-container[data-theme="pure-light"] .dashboard-task-item,
+#app-container[data-theme="pure-light"] .dashboard-schedule-item,
+#app-container[data-theme="pure-light"] .dashboard-empty-schedule,
+#app-container[data-theme="pure-light"] .hero-score-card {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+#app-container[data-theme="pure-light"] .dashboard-task-item:hover,
+#app-container[data-theme="pure-light"] .dashboard-schedule-item:hover {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Checkbox button inside tasks */
+#app-container[data-theme="pure-light"] button.border-\[\#34343a\],
+#app-container[data-theme="pure-light"] [class*="border-[#34343a]"] {
+  border-color: #94a3b8 !important;
+  background-color: #ffffff !important;
+}
+#app-container[data-theme="pure-light"] button.border-\[\#34343a\]:hover,
+#app-container[data-theme="pure-light"] [class*="border-[#34343a]"]:hover {
+  border-color: #5e6ad2 !important;
+  background-color: #ede9fe !important;
+}
+
+#app-container[data-theme="pure-light"] .border-\[\#23252a\],
+#app-container[data-theme="pure-light"] [class*="border-[#23252a]"],
+#app-container[data-theme="pure-light"] [class*="border-[#2e3140]"] {
+  border-color: #e2e8f0 !important;
+}
+
+/* Hover States in White Mode */
+#app-container[data-theme="pure-light"] .hover\:bg-\[\#15161e\]:hover,
+#app-container[data-theme="pure-light"] .hover\:bg-\[\#1c1d27\]:hover,
+#app-container[data-theme="pure-light"] .hover\:bg-white\/5:hover,
+#app-container[data-theme="pure-light"] [class*="hover:bg-[#15161e]"]:hover,
+#app-container[data-theme="pure-light"] [class*="hover:bg-[#1c1d27]"]:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* Typography in White Mode (High Contrast & Clear Numbers/Letters) */
+#app-container[data-theme="pure-light"] h1,
+#app-container[data-theme="pure-light"] h2,
+#app-container[data-theme="pure-light"] h3,
+#app-container[data-theme="pure-light"] h4,
+#app-container[data-theme="pure-light"] h5,
+#app-container[data-theme="pure-light"] h6 {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] p {
+  color: #1e293b !important;
+}
+
+/* Standard text-white elements become solid dark slate in White Mode */
+#app-container[data-theme="pure-light"] .text-white {
+  color: #0f172a !important;
+}
+
+/* Muted / Secondary Numbers and Labels: deep slate for crisp readability */
+#app-container[data-theme="pure-light"] .text-\[\#8a8f98\],
+#app-container[data-theme="pure-light"] [class*="text-[#8a8f98]"],
+#app-container[data-theme="pure-light"] .text-\[\#b4b9c5\],
+#app-container[data-theme="pure-light"] [class*="text-[#b4b9c5]"] {
+  color: #1e293b !important; /* solid slate-800 */
+  font-weight: 600 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-\[\#62666d\],
+#app-container[data-theme="pure-light"] [class*="text-[#62666d]"],
+#app-container[data-theme="pure-light"] .text-zinc-600,
+#app-container[data-theme="pure-light"] .text-zinc-500 {
+  color: #334155 !important; /* solid slate-700 */
+  font-weight: 600 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-zinc-400,
+#app-container[data-theme="pure-light"] .text-zinc-300,
+#app-container[data-theme="pure-light"] .text-zinc-200 {
+  color: #1e293b !important; /* dark slate-800 */
+}
+
+/* Sub-numbers (/ 100, / 4.00, tugas, jam) */
+#app-container[data-theme="pure-light"] .metric-denominator,
+#app-container[data-theme="pure-light"] [class*="text-[#62666d]"] {
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+
+/* Lilac / Periwinkle in dark mode becomes rich deep indigo in White Mode */
+#app-container[data-theme="pure-light"] .text-\[\#828fff\],
+#app-container[data-theme="pure-light"] [class*="text-[#828fff]"],
+#app-container[data-theme="pure-light"] .text-indigo-300,
+#app-container[data-theme="pure-light"] .text-purple-300,
+#app-container[data-theme="pure-light"] .text-violet-300 {
+  color: #4338ca !important; /* deep indigo */
+  font-weight: 700 !important;
+}
+
+/* Vibrant Emerald, Amber, Rose, Cyan, Purple, Indigo text in White Mode.
+   Use exact classes only: [class*=...] also matches bg-emerald-500/15 text-emerald-400
+   and repaints badge labels into the same hue as their pale background. */
+#app-container[data-theme="pure-light"] .text-emerald-500,
+#app-container[data-theme="pure-light"] .text-emerald-400,
+#app-container[data-theme="pure-light"] .text-emerald-300,
+#app-container[data-theme="pure-light"] .text-emerald-200 {
+  color: #047857 !important; /* deep emerald */
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-amber-500,
+#app-container[data-theme="pure-light"] .text-amber-400,
+#app-container[data-theme="pure-light"] .text-amber-300,
+#app-container[data-theme="pure-light"] .text-amber-200 {
+  color: #b45309 !important; /* deep amber */
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-rose-500,
+#app-container[data-theme="pure-light"] .text-rose-400,
+#app-container[data-theme="pure-light"] .text-rose-300,
+#app-container[data-theme="pure-light"] .text-rose-200 {
+  color: #be123c !important; /* deep rose/red */
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-cyan-500,
+#app-container[data-theme="pure-light"] .text-cyan-400,
+#app-container[data-theme="pure-light"] .text-cyan-300,
+#app-container[data-theme="pure-light"] .text-cyan-200 {
+  color: #0e7490 !important; /* deep cyan */
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-purple-500,
+#app-container[data-theme="pure-light"] .text-purple-400,
+#app-container[data-theme="pure-light"] .text-purple-300,
+#app-container[data-theme="pure-light"] .text-purple-200 {
+  color: #7e22ce !important; /* deep purple */
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .text-indigo-500,
+#app-container[data-theme="pure-light"] .text-indigo-400,
+#app-container[data-theme="pure-light"] .text-indigo-300,
+#app-container[data-theme="pure-light"] .text-indigo-200 {
+  color: #4338ca !important; /* deep indigo */
+  font-weight: 700 !important;
+}
+
+/* Semester tabs & badges in Grades view */
+#app-container[data-theme="pure-light"] .semester-tabs-container {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+/* Exclude the active tab: otherwise its white background overrides the indigo
+   active style and white-on-white text becomes invisible. */
+#app-container[data-theme="pure-light"] .semester-tab-btn:not(.semester-tab-active) {
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+#app-container[data-theme="pure-light"] .semester-tab-btn:not(.semester-tab-active):hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+#app-container[data-theme="pure-light"] .semester-tab-active,
+#app-container[data-theme="pure-light"] .semester-tab-active:hover {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+  border: 1px solid #4338ca !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25) !important;
+}
+#app-container[data-theme="pure-light"] .semester-tab-active span {
+  color: #ffffff !important;
+}
+#app-container[data-theme="pure-light"] .semester-tab-active .semester-ips-badge {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+#app-container[data-theme="pure-light"] .semester-ips-badge {
+  font-weight: 800 !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  letter-spacing: 0.02em;
+}
+#app-container[data-theme="pure-light"] .semester-ips-badge.bg-emerald-500\/20,
+#app-container[data-theme="pure-light"] .semester-ips-badge[class*="bg-emerald-500"] {
+  background-color: #d1fae5 !important; /* emerald-100 */
+  border-color: #34d399 !important;     /* emerald-400 */
+  color: #064e3b !important;             /* emerald-900 (ultra crisp deep forest green) */
+}
+#app-container[data-theme="pure-light"] .semester-ips-badge.bg-cyan-500\/20,
+#app-container[data-theme="pure-light"] .semester-ips-badge[class*="bg-cyan-500"] {
+  background-color: #cffafe !important; /* cyan-100 */
+  border-color: #22d3ee !important;     /* cyan-400 */
+  color: #164e63 !important;             /* cyan-900 (ultra crisp deep cyan) */
+}
+#app-container[data-theme="pure-light"] .linear-badge-cyan {
+  background-color: #cffafe !important;
+  color: #164e63 !important;
+  border: 1px solid #22d3ee !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em;
+}
+
+/* Sidebar in White Mode: High Contrast & Legible Badges */
+#app-container[data-theme="pure-light"] aside#sidebar {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar .nav-btn {
+  background-color: #f8fafc !important;
+  color: #1e293b !important; /* slate-800 */
+  font-weight: 600 !important;
+}
+
+/* Active navigation: distinct indigo surface; keep label dark so it stays readable */
+#app-container[data-theme="pure-light"] aside#sidebar .nav-btn.bg-\[\#15161e\],
+#app-container[data-theme="pure-light"] aside#sidebar .nav-btn.bg-indigo-50 {
+  background-color: #e0e7ff !important;
+  color: #1e1b4b !important;
+  border-color: #a5b4fc !important;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.12) !important;
+}
+#app-container[data-theme="pure-light"] aside#sidebar .nav-btn.bg-\[\#15161e\] span,
+#app-container[data-theme="pure-light"] aside#sidebar .nav-btn.bg-indigo-50 span {
+  color: #1e1b4b !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar .nav-btn:hover {
+  background-color: #eef2ff !important;
+  color: #0f172a !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar #nav-student-header,
+#app-container[data-theme="pure-light"] aside#sidebar .font-mono.uppercase {
+  color: #0f172a !important; /* dark slate-900 */
+  font-weight: 800 !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar #user-nama {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] aside#sidebar #user-role-badge {
+  color: #4338ca !important;
+  font-weight: 700 !important;
+}
+
+/* Linear Badges in White Mode (Pill badges: AI Intelligence, PBO Spec, Target, etc.) */
+#app-container[data-theme="pure-light"] .linear-badge {
+  background-color: #ede9fe !important;
+  color: #4338ca !important;
+  border: 1px solid #c7d2fe !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 2px rgba(79, 70, 229, 0.08) !important;
+}
+
+#app-container[data-theme="pure-light"] .linear-badge i,
+#app-container[data-theme="pure-light"] .linear-badge svg,
+#app-container[data-theme="pure-light"] .linear-badge span {
+  color: #4338ca !important;
+  font-weight: 700 !important;
+}
+
+/* Fix text-[#d0d6e0] across White Mode to crisp solid slate-900 */
+#app-container[data-theme="pure-light"] .text-\[\#d0d6e0\],
+#app-container[data-theme="pure-light"] [class*="text-[#d0d6e0]"] {
+  color: #0f172a !important;
+  font-weight: 500 !important;
+}
+
+/* Crisp, High-Contrast Badge Numbers & Letters */
+#app-container[data-theme="pure-light"] [class*="bg-violet-500/"],
+#app-container[data-theme="pure-light"] [class*="bg-purple-500/"],
+#app-container[data-theme="pure-light"] [class*="bg-[#5e6ad2]/"] {
+  background-color: #ede9fe !important;
+  color: #5b21b6 !important;
+  border-color: #c4b5fd !important;
+  font-weight: 700 !important;
+}
+
+/* Kekuatan Akademik (Strengths) in White Mode: High Contrast Forest Green */
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] .eval-bullet-text,
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] [class*="text-[#d0d6e0]"],
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] p,
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] div {
+  color: #064e3b !important;
+  font-weight: 600 !important;
+}
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] h4,
+#app-container[data-theme="pure-light"] [class*="bg-emerald-500/"] h4 * {
+  color: #047857 !important;
+  font-weight: 800 !important;
+}
+
+/* Area Perbaikan & Kerentanan (Weaknesses) in White Mode: High Contrast Dark Amber */
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] .eval-bullet-text,
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] [class*="text-[#d0d6e0]"],
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] p,
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] div {
+  color: #78350f !important;
+  font-weight: 600 !important;
+}
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] h4,
+#app-container[data-theme="pure-light"] [class*="bg-amber-500/"] h4 * {
+  color: #b45309 !important;
+  font-weight: 800 !important;
+}
+
+#app-container[data-theme="pure-light"] [class*="bg-rose-500/"] {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border-color: #fca5a5 !important;
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] [class*="bg-cyan-500/"] {
+  background-color: #cffafe !important;
+  color: #155e75 !important;
+  border-color: #a5f3fc !important;
+  font-weight: 700 !important;
+}
+
+/* Diagram Architecture Frame in White Mode */
+#app-container[data-theme="pure-light"] .diagram-card-frame {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Priority Badges in White Mode */
+#app-container[data-theme="pure-light"] .badge-priority-tinggi {
+  background-color: #fee2e2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fca5a5 !important;
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .badge-priority-sedang {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+  font-weight: 700 !important;
+}
+
+#app-container[data-theme="pure-light"] .badge-priority-rendah {
+  background-color: #e0e7ff !important;
+  color: #3730a3 !important;
+  border: 1px solid #c7d2fe !important;
+  font-weight: 700 !important;
+}
+
+/* Buttons in Hero & Panels */
+#app-container[data-theme="pure-light"] button.bg-\[\#15161e\],
+#app-container[data-theme="pure-light"] [class*="bg-[#15161e]"]:is(button, a) {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+#app-container[data-theme="pure-light"] button.bg-\[\#15161e\]:hover,
+#app-container[data-theme="pure-light"] [class*="bg-[#15161e]"]:is(button, a):hover {
+  background-color: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* Form Controls & Inputs */
+#app-container[data-theme="pure-light"] input,
+#app-container[data-theme="pure-light"] select,
+#app-container[data-theme="pure-light"] textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+#app-container[data-theme="pure-light"] input::placeholder,
+#app-container[data-theme="pure-light"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Tables in White Mode */
+#app-container[data-theme="pure-light"] table th,
+#app-container[data-theme="pure-light"] .linear-th {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  font-weight: 700 !important;
+  border-color: #e2e8f0 !important;
+}
+
+#app-container[data-theme="pure-light"] table td {
+  border-color: #e2e8f0 !important;
+  color: #1e293b !important;
+}
+
+#app-container[data-theme="pure-light"] table tr:hover td {
+  background-color: #f8fafc !important;
+}
+
+/* Dropdowns & Modals */
+#app-container[data-theme="pure-light"] #theme-dropdown,
+#app-container[data-theme="pure-light"] #notif-dropdown,
+#app-container[data-theme="pure-light"] #user-dropdown,
+#app-container[data-theme="pure-light"] .modal-content,
+#app-container[data-theme="pure-light"] #generic-modal > div,
+#app-container[data-theme="pure-light"] #ai-weight-modal > div,
+#app-container[data-theme="pure-light"] #modal-print-transkrip > div {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Crucial: Retain Pure White Text INSIDE Colored Accent Buttons/Badges */
+#app-container[data-theme="pure-light"] button.bg-\[\#5e6ad2\],
+#app-container[data-theme="pure-light"] button.bg-indigo-600,
+#app-container[data-theme="pure-light"] button.bg-emerald-600,
+#app-container[data-theme="pure-light"] button.bg-amber-600,
+#app-container[data-theme="pure-light"] button.bg-rose-600,
+#app-container[data-theme="pure-light"] button.bg-purple-600,
+#app-container[data-theme="pure-light"] a.bg-\[\#5e6ad2\],
+#app-container[data-theme="pure-light"] .bg-\[\#5e6ad2\] *,
+#app-container[data-theme="pure-light"] .bg-indigo-600 *,
+#app-container[data-theme="pure-light"] .bg-emerald-600 *,
+#app-container[data-theme="pure-light"] .bg-amber-600 *,
+#app-container[data-theme="pure-light"] .bg-rose-600 *,
+#app-container[data-theme="pure-light"] .bg-purple-600 * {
+  color: #ffffff !important;
+}

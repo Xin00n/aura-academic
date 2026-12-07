@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura Improvement - Linear Design System</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  <script>
+    (function() {
+      try {
+        var hash = (window.location.hash || '').replace('#', '');
+        var appViews = ['dashboard', 'courses', 'tasks', 'grades', 'goals', 'notes', 'timer', 'score', 'ai', 'tips', 'docs', 'admin'];
+        var isApp = hash && appViews.indexOf(hash) !== -1;
+        if (isApp) {
+          document.documentElement.classList.add('route-app');
+          var t = localStorage.getItem('aura_student_theme') || 'cyber-violet';
+          document.documentElement.setAttribute('data-theme', t);
+        } else {
+          document.documentElement.classList.add('route-landing');
+          document.documentElement.removeAttribute('data-theme');
+        }
+      } catch(e) {}
+    })();
+  </script>
+
+  <!-- Instant zero-flicker routing rules (prevents dashboard flash on /) -->
+  <style>
+    html.route-landing #app-container {
+      display: none !important;
+    }
+    html.route-landing #landing-page-container {
+      display: block !important;
+    }
+    html.route-app #landing-page-container {
+      display: none !important;
+    }
+    html.route-app #app-container {
+      display: flex !important;
+    }
+  </style>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            linear: {
+              canvas: '#08090c',
+              surface1: '#0f1015',
+              surface2: '#15161e',
+              surface3: '#1c1d27',
+              surface4: '#232532',
+              hairline: '#23252a',
+              hairlineStrong: '#34343a',
+              primary: '#5e6ad2',
+              primaryHover: '#717ded',
+              ink: '#ffffff',
+              inkMuted: '#ffffff',
+              inkSubtle: '#ffffff',
+              inkTertiary: '#ffffff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-[#08090c] text-[#f7f8f8] antialiased selection:bg-[#5e6ad2] selection:text-white bg-linear-grid min-h-screen">
+
+  <!-- AUTH MODAL (Kilo.ai Inspired Modern Split-Screen Experience) -->
+  <div id="auth-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-2xl hidden p-4 sm:p-6 lg:p-8 overflow-y-auto">
+    <div class="bg-[#0a0a0d] rounded-3xl shadow-[0_0_80px_rgba(0,0,0,0.9)] border border-white/10 max-w-5xl w-full overflow-hidden modal-enter relative my-auto">
+      
+      <!-- Close Button (Top-Right) -->
+      <button onclick="App.showAuthModal(false)" title="Tutup / Kembali" class="absolute top-5 right-5 z-20 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
+        
+        <!-- LEFT COLUMN: Sign In / Register Form -->
+        <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between">
+          <div class="max-w-md w-full mx-auto">
+            
+            <!-- App Logo Mark (Squircle container like Kilo) -->
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#181a2e] to-[#0f111d] border border-white/15 flex items-center justify-center p-2 shadow-[0_0_20px_rgba(94,106,210,0.3)]">
+                <img src="/assets/logo.svg" alt="Aura Logo" class="w-full h-full">
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white text-base tracking-tight font-mono">AURA</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 uppercase">ACADEMIC</span>
+              </div>
+            </div>
+
+            <!-- Header Titles -->
+            <div class="mb-5">
+              <h2 id="auth-title" class="text-3xl font-extrabold tracking-tight text-white">Welcome.</h2>
+              <p id="auth-subtitle" class="text-xs text-zinc-300 mt-1.5">Sign in or create an account to get started</p>
+            </div>
+
+            <!-- Tab Switcher (Segmented Control) -->
+            <div class="flex bg-white/[0.04] p-1 rounded-xl border border-white/[0.06] mb-5">
+              <button id="tab-btn-login" type="button" onclick="App.showAuthTab('login')" class="flex-1 py-1.5 text-center text-xs font-semibold rounded-lg bg-white/10 text-white shadow-sm transition-all">
+                Sign In
+              </button>
+              <button id="tab-btn-register" type="button" onclick="App.showAuthTab('register')" class="flex-1 py-1.5 text-center text-xs font-semibold rounded-lg text-zinc-300 hover:text-white transition-all">
+                Create Account
+              </button>
+            </div>
+
+            <!-- SIGN IN FORM -->
+            <form id="form-login" onsubmit="App.handleLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Email address</label>
+                <div class="relative">
+                  <i data-lucide="mail" class="w-4 h-4 text-zinc-300 absolute left-3.5 top-3"></i>
+                  <input type="email" id="login-email" required class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#5e6ad2] focus:border-transparent transition-all" placeholder="you@aura.ac.id" value="galang@aura.ac.id">
+                </div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-zinc-300">Password</label>
+                  <span class="text-[10px] text-zinc-400 font-mono">Default: mahasiswa123</span>
+                </div>
+                <div class="relative">
+                  <i data-lucide="lock" class="w-4 h-4 text-zinc-300 absolute left-3.5 top-3"></i>
+                  <input type="password" id="login-password" required class="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#5e6ad2] focus:border-transparent transition-all" placeholder="••••••••" value="mahasiswa123">
+                </div>
+              </div>
+
+              <!-- Primary CTA (Kilo.ai style gold/amber prominent button) -->
+              <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 rounded-xl text-sm font-bold shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all flex items-center justify-center gap-2 group">
+                <span>Continue with Email</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform"></i>
+              </button>
+
+              <!-- Divider -->
+              <div class="relative flex items-center justify-center my-3.5">
+                <div class="border-t border-white/10 w-full"></div>
+                <span class="bg-[#0a0a0d] px-3 text-[11px] text-zinc-400 font-mono">or</span>
+              </div>
+
+              <!-- SSO & 1-Click Demo Buttons (Stacked pills matching Kilo) -->
+              <div class="space-y-2">
+                <button type="button" onclick="App.quickDemoLogin('galang@aura.ac.id')" class="w-full py-2 px-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 transition-all flex items-center justify-between text-xs font-semibold text-zinc-200 group">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]"></span>
+                    <span>Continue with Galang (Mahasiswa)</span>
+                  </div>
+                  <span class="text-[10px] text-zinc-500 font-mono group-hover:text-zinc-200">Fast 1-Click →</span>
+                </button>
+
+                <button type="button" onclick="App.quickDemoLogin('admin@aura.ac.id')" class="w-full py-2 px-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 transition-all flex items-center justify-between text-xs font-semibold text-purple-300 group">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_6px_rgba(168,85,247,0.8)]"></span>
+                    <span>Continue with Dosen / Administrator</span>
+                  </div>
+                  <span class="text-[10px] text-purple-400 font-mono group-hover:text-purple-200">Staff Mode →</span>
+                </button>
+
+                <button type="button" onclick="App.quickDemoLogin('revano@aura.ac.id')" class="w-full py-2 px-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 hover:border-white/20 transition-all flex items-center justify-between text-xs font-semibold text-zinc-300 group">
+                  <div class="flex items-center gap-2.5">
+                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span>Continue with Revano Ananda (Mhs)</span>
+                  </div>
+                  <span class="text-[10px] text-zinc-500 font-mono group-hover:text-zinc-200">Semester 3 →</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="form-register" onsubmit="App.handleRegister(event)" class="space-y-3 hidden">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Full Name</label>
+                <input type="text" id="reg-nama" required class="w-full px-3.5 py-2 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-[#5e6ad2] focus:outline-none" placeholder="e.g. Galang Dwi Bagus Kurniawan">
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">NIM Mahasiswa</label>
+                  <input type="text" id="reg-nim" class="w-full px-3.5 py-2 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-[#5e6ad2] focus:outline-none" placeholder="e.g. 3125521055">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-zinc-300 mb-1">Semester</label>
+                  <select id="reg-semester" class="w-full px-3.5 py-2 text-sm bg-[#15161e] border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-[#5e6ad2] focus:outline-none">
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3" selected>Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Program Studi</label>
+                <input type="text" id="reg-prodi" class="w-full px-3.5 py-2 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-[#5e6ad2] focus:outline-none" value="D3 Teknik Informatika PSDKU Lamongan — PENS">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Email address</label>
+                <input type="email" id="reg-email" required class="w-full px-3.5 py-2 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-[#5e6ad2] focus:outline-none" placeholder="nama@aura.ac.id">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Password</label>
+                <input type="password" id="reg-password" required class="w-full px-3.5 py-2 text-sm bg-white/[0.03] border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-[#5e6ad2] focus:outline-none" placeholder="Minimal 6 karakter">
+              </div>
+
+              <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 rounded-xl text-sm font-bold shadow-[0_0_20px_rgba(245,158,11,0.25)] transition-all flex items-center justify-center gap-2 mt-2">
+                <span>Create Student Account</span>
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </button>
+            </form>
+
+            <!-- Bottom Toggle Link -->
+            <div class="mt-4 text-center">
+              <button type="button" id="auth-switch-btn" onclick="App.toggleAuthMode()" class="text-xs text-zinc-300 hover:text-white transition-colors">
+                Don't have an account? <span class="text-amber-400 font-semibold underline underline-offset-4">Sign up</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Kilo.ai-Style Marketing Aside Card -->
+        <div class="lg:col-span-5 bg-[#0e1017] p-6 sm:p-10 lg:p-12 border-t lg:border-t-0 lg:border-l border-white/[0.08] flex flex-col justify-between relative overflow-hidden">
+          
+          <!-- Subtle Ambient Glow in Corner -->
+          <div class="absolute -top-24 -right-24 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <!-- Headline -->
+            <div class="mb-7">
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                One academic platform.<br>
+                Every discipline.<br>
+                <span class="text-amber-400">Maximum Aura.</span>
+              </h3>
+            </div>
+
+            <!-- Value Prop Checklist with Gold Checkmarks -->
+            <div class="space-y-4 sm:space-y-5">
+              
+              <div class="flex items-start gap-3">
+                <div class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-white tracking-tight">The most integrated academic agent.</h4>
+                  <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                    Monitor tugas kuliah, deteksi batas waktu mendesak (merah/kuning), dan kurasi jadwal tanpa bentrok.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-white tracking-tight">Everywhere you study.</h4>
+                  <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                    5 pilihan tema eksklusif dan interaktivitas Shaders.com WebGL fluid fluidic marbling 60 FPS.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-white tracking-tight">500+ Minutes Focus Timer.</h4>
+                  <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                    Fleksibilitas sesi belajar mandiri (15m, 25m, 45m, 60m) langsung tercatat permanen di SQLite.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <div class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-white tracking-tight">Object-Oriented Java Engine.</h4>
+                  <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                    Evaluasi AI performa periodik & kalkulasi IPK terintegrasi arsitektur Java PBO.
+                  </p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Proof & Institution Endorsement -->
+          <div class="relative z-10 pt-6 mt-6 border-t border-white/[0.08]">
+            <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-300 mb-2.5 font-semibold">
+              DIKEMBANGKAN UNTUK AKADEMIK
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5 text-zinc-200 font-mono text-[10px]">
+              <span class="px-2 py-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">PENS Surabaya</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">PSDKU Lamongan</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">D3 TI</span>
+              <span class="px-2 py-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">PBO 2026</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LANDING PAGE CONTAINER (Linear Luxury Dark Full-Width) -->
+  <div id="landing-page-container" class="min-h-screen bg-[#08090c] text-[#f7f8f8] overflow-y-auto">
+<!-- Fixed Glassmorphic Navbar -->
+      <header class="fixed top-0 left-0 right-0 z-50 bg-[#08090c]/85 backdrop-blur-xl border-b border-white/[0.06] transition-all">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10 h-20 flex items-center justify-between">
+          
+          <!-- Logo & Institution Tag -->
+          <div class="flex items-center gap-3.5">
+            <div class="relative w-9 h-9 shrink-0 flex items-center justify-center">
+              <div class="absolute inset-0 rounded-xl bg-violet-600/30 blur-md"></div>
+              <img src="/assets/logo.svg" alt="Aura Logo" class="w-9 h-9 relative z-10 drop-shadow-[0_0_12px_rgba(139,92,246,0.4)]">
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white tracking-tight text-sm font-mono">AURA</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 bg-violet-500/20 text-violet-300 rounded border border-violet-500/30 uppercase">FARMING</span>
+                <span class="text-[10px] text-zinc-300 font-mono hidden sm:inline-flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  PBO 2026
+                </span>
+              </div>
+              <p class="text-[10px] text-zinc-300 font-medium hidden sm:block">PENS PSDKU Lamongan • D3 Teknik Informatika</p>
+            </div>
+          </div>
+
+          <!-- Right Action Controls (Renggang & Lega) -->
+          <div class="flex items-center gap-3 sm:gap-4">
+            <!-- 1-Click Quick Demo Pill -->
+            <div class="hidden sm:flex items-center bg-white/[0.04] rounded-xl p-1 border border-white/[0.08] gap-1">
+              <span class="text-[10px] text-zinc-300 px-2 font-mono">Demo:</span>
+              <button onclick="App.quickDemoLogin('galang@aura.ac.id')" class="px-3 py-1.5 text-[11px] rounded-lg font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-all">
+                Galang (Mhs)
+              </button>
+              <button onclick="App.quickDemoLogin('admin@aura.ac.id')" class="px-3 py-1.5 text-[11px] rounded-lg font-medium text-purple-300 hover:text-purple-200 hover:bg-purple-500/10 transition-all">
+                Dosen / Admin
+              </button>
+            </div>
+
+            <!-- Masuk Button (Kilo.ai style standalone route) -->
+            <a href="/users/sign_in" class="px-3.5 py-2 text-xs font-medium text-zinc-300 hover:text-white transition-colors hidden sm:block">
+              Masuk
+            </a>
+
+            <!-- Primary Clean CTA Button -->
+            <button onclick="App.navigate('dashboard')" class="bg-white hover:bg-zinc-200 text-zinc-950 px-4 sm:px-5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-sm">
+              <span>Buka App</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- HERO SECTION -->
+      <section class="relative pt-36 sm:pt-40 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-[660px] flex flex-col justify-center">
+        <!-- Dynamic Interactive Fluid Canvas Background -->
+        <canvas id="aura-shader-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0 opacity-85 transition-opacity duration-700" style="transform: translateZ(0); will-change: transform; object-fit: cover; mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);"></canvas>
+
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+
+          <!-- Hero Main Title -->
+          <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-[-0.035em] text-white leading-[1.08] max-w-4xl mx-auto">
+            Level Up Akademik & Farm Poin Aura Kamu.
+          </h1>
+
+          <!-- Hero Subtitle -->
+          <p class="mt-5 text-base sm:text-lg text-zinc-300 max-w-2xl mx-auto font-normal leading-relaxed tracking-[-0.01em]">
+            Platform manajemen studi interaktif untuk mahasiswa D3 Teknik Informatika PENS Lamongan. Selesaikan tugas tepat waktu, kunci sesi fokus Pomodoro, dan buktikan kamu punya <span class="text-amber-300 font-semibold">Aura Emas</span>!
+          </p>
+
+          <!-- Hero Call To Action Buttons -->
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button onclick="App.quickDemoLogin('galang@aura.ac.id')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-zinc-950 bg-white hover:bg-zinc-100 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_25px_rgba(255,255,255,0.15)] flex items-center gap-2">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+              <span>Coba Demo Mahasiswa</span>
+            </button>
+            <button onclick="App.quickDemoLogin('admin@aura.ac.id')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white bg-[#10121a]/80 hover:bg-[#161824] border border-[#232738] transition-all flex items-center gap-2">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-zinc-300"></i>
+              <span>Panel Dosen & Admin</span>
+            </button>
+            <button onclick="LandingView.scrollToSection('landing-farming', event)" class="px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/[0.04] transition-colors flex items-center gap-1.5">
+              <span>Apa itu Aura Farming?</span>
+              <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Hero Browser App Window Mockup -->
+          <div class="mt-14 relative rounded-2xl p-[1px] bg-gradient-to-b from-white/[0.15] via-white/[0.04] to-transparent shadow-[0_20px_70px_rgba(0,0,0,0.85)] max-w-5xl mx-auto">
+            <div class="rounded-[15px] bg-[#0c0d12] overflow-hidden border border-white/[0.06]">
+              
+              <!-- Window Chrome Header -->
+              <div class="bg-[#12131a] px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56] inline-block"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e] inline-block"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f] inline-block"></span>
+                </div>
+
+                <div class="flex items-center gap-2 bg-[#08090c] px-4 py-1 rounded-lg border border-white/[0.06] text-[11px] font-mono text-zinc-300">
+                  <i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i>
+                  <span>aura.pens.ac.id/dashboard</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 font-semibold">+2,450 AURA</span>
+                </div>
+              </div>
+
+              <!-- Inside Mockup: Dashboard Live Preview Grid -->
+              <div class="p-5 sm:p-7 text-left space-y-6 bg-[#08090c]/90">
+                
+                <!-- Mockup User Header -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-[#23252a]">
+                  <div class="flex items-center gap-3">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100" class="w-11 h-11 rounded-2xl object-cover border border-[#282b33]" alt="Galang">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h3 class="text-sm sm:text-base font-bold text-white">Galang Dwi Bagus Kurniawan</h3>
+                        <span class="text-[10px] font-bold px-2 py-0.5 bg-violet-500/20 text-violet-300 rounded border border-violet-500/30">MAHASISWA</span>
+                      </div>
+                      <p class="text-xs text-zinc-300 font-mono mt-0.5">NIM: 3125521055 • Semester 3 • D3 Teknik Informatika PENS Lamongan</p>
+                    </div>
+                  </div>
+                  <button onclick="App.navigate('dashboard')" class="bg-white hover:bg-zinc-200 text-zinc-950 px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <span>Akses Penuh</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <!-- Mockup 4 Stat Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="p-4 rounded-2xl bg-[#0f1015] border border-[#23252a]">
+                    <div class="flex items-center justify-between text-zinc-300 text-[11px] font-medium">
+                      <span>Aura Score (Rank)</span>
+                      <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-amber-300 font-mono mt-1">88.5</div>
+                    <span class="text-[10px] font-bold text-violet-300 block mt-0.5">Aura Biru (+2,450 Poin)</span>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#0f1015] border border-[#23252a]">
+                    <div class="flex items-center justify-between text-zinc-300 text-[11px] font-medium">
+                      <span>Jam Fokus Belajar</span>
+                      <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-400 font-mono mt-1">4.6 <span class="text-xs text-zinc-300 font-normal">jam</span></div>
+                    <span class="text-[10px] text-zinc-300 block mt-0.5">11 sesi Pomodoro tuntas</span>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#0f1015] border border-[#23252a]">
+                    <div class="flex items-center justify-between text-zinc-300 text-[11px] font-medium">
+                      <span>Tugas Kuliah</span>
+                      <i data-lucide="check-circle-2" class="w-4 h-4 text-purple-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-white font-mono mt-1">5 <span class="text-xs text-zinc-300 font-normal">/ 7 tuntas</span></div>
+                    <span class="text-[10px] text-purple-400 block mt-0.5">Disiplin Deadline (Bebas Panik)</span>
+                  </div>
+
+                  <div class="p-4 rounded-2xl bg-[#0f1015] border border-[#23252a]">
+                    <div class="flex items-center justify-between text-zinc-300 text-[11px] font-medium">
+                      <span>Estimasi IPS</span>
+                      <i data-lucide="award" class="w-4 h-4 text-cyan-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-white font-mono mt-1">3.78</div>
+                    <span class="text-[10px] text-emerald-400 block mt-0.5">Predikat Sangat Memuaskan</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION 1: APA ITU AURA FARMING & SIMULATOR 4 DIMENSI -->
+      <section id="landing-farming" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-[#23252a]/60 relative bg-[#090a0f]">
+        <div class="max-w-6xl mx-auto">
+          
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-bold text-amber-400 tracking-wider uppercase font-mono">Gamifikasi Kedisiplinan</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+              Apa itu "Aura Farming" di Aura App?
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-200 mt-2 leading-relaxed">
+              Di kultur internet & gaming, <strong>Aura</strong> melambangkan wibawa dan respek. Di Aura Improvement, kamu <strong>farming poin Aura</strong> dengan membangun disiplin belajar nyata!
+            </p>
+          </div>
+
+          <!-- 2 Columns: Points Rules vs 4D Simulator -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Left: Aura Points Rules (+Aura vs -Aura) -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a]">
+                <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+                  <span>Cara Farm Poin Aura (+Aura Points)</span>
+                </h3>
+                <div class="space-y-3">
+                  <div class="p-3 rounded-2xl bg-[#15161e] border border-[#23252a] flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">👑</span>
+                      <div>
+                        <strong class="text-white block">Kumpulkan Tugas Sebelum H-1</strong>
+                        <span class="text-[11px] text-zinc-300">Selesaikan tugas tanpa sistem kebut semalam.</span>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">+100 Aura</span>
+                  </div>
+
+                  <div class="p-3 rounded-2xl bg-[#15161e] border border-[#23252a] flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center font-bold text-xs shrink-0">⏱️</span>
+                      <div>
+                        <strong class="text-white block">Tuntaskan 1 Sesi Focus Pomodoro (25 Menit)</strong>
+                        <span class="text-[11px] text-zinc-300">Belajar fokus tanpa distraksi scrolling media sosial.</span>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30 shrink-0">+150 Aura</span>
+                  </div>
+
+                  <div class="p-3 rounded-2xl bg-[#15161e] border border-[#23252a] flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center font-bold text-xs shrink-0">🎓</span>
+                      <div>
+                        <strong class="text-white block">Peroleh Nilai Huruf Mutu A</strong>
+                        <span class="text-[11px] text-zinc-300">Hasil kuis, praktikum coding, atau UTS/UAS sempurna.</span>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 shrink-0">+300 Aura</span>
+                  </div>
+
+                  <div class="p-3 rounded-2xl bg-[#15161e] border border-[#23252a] flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0">⚡</span>
+                      <div>
+                        <strong class="text-white block">Streak Belajar Harian (3 Hari Berturut)</strong>
+                        <span class="text-[11px] text-zinc-300">Konsistensi studi terjaga setiap hari.</span>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">+200 Aura</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Minus Aura Alert Warning Card -->
+              <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+                <div class="text-xs">
+                  <strong class="text-rose-300 font-bold block">Awas Minus Aura! (-500 Aura)</strong>
+                  <p class="text-zinc-300 mt-0.5 font-medium">
+                    Mengumpulkan tugas terlambat di jam 23:59 atau membiarkan deadline lewat akan memangkas poin Aura kamu secara drastis!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Interactive 4D Score Simulator -->
+            <div id="landing-simulator" class="lg:col-span-6 p-6 sm:p-8 rounded-3xl bg-[#0f1015] border border-[#23252a] space-y-6">
+              <div class="flex items-center justify-between border-b border-[#23252a] pb-4">
+                <div>
+                  <h3 class="text-base font-bold text-white">Simulator Skor Aura (4 Dimensi)</h3>
+                  <p class="text-xs text-zinc-200">Geser parameter untuk melihat simulasi kalkulasi matematis.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">Formula PBO</span>
+              </div>
+
+              <!-- Dynamic Score Ring & Rank Badge -->
+              <div class="flex items-center justify-around py-2">
+                <div class="w-32 h-32 rounded-full border-4 border-violet-500/40 flex flex-col items-center justify-center bg-[#0a0b0e] shadow-[0_0_30px_rgba(139,92,246,0.2)]">
+                  <span id="sim-score-number" class="text-3xl font-black text-amber-300 font-mono tracking-tight">85.9</span>
+                  <span class="text-[9px] text-zinc-300 font-mono uppercase font-bold">SKOR TOTAL</span>
+                </div>
+                <div class="text-left space-y-2 max-w-[200px]">
+                  <div id="sim-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/40 inline-flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span id="sim-badge-text">Aura Biru (80-89)</span>
+                  </div>
+                  <p id="sim-desc" class="text-[11px] text-zinc-200 leading-relaxed">
+                    Performa akademik konsisten dengan tingkat penyelesaian tugas dan fokus belajar yang sangat baik.
+                  </p>
+                </div>
+              </div>
+
+              <!-- 4 Sliders -->
+              <div class="space-y-4 pt-2 border-t border-[#23252a]">
+                <!-- Slider 1: Tugas (30%) -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-medium text-white flex items-center gap-1.5">
+                      <i data-lucide="check-square" class="w-3.5 h-3.5 text-violet-400"></i>
+                      Tugas Kuliah (Bobot 30%)
+                    </span>
+                    <span id="val-tugas" class="font-mono text-violet-400 font-bold">85%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="85" id="slider-tugas" oninput="LandingView.updateSimScore()" class="w-full h-1.5 bg-[#1c1d27] rounded-lg appearance-none cursor-pointer accent-violet-500">
+                </div>
+
+                <!-- Slider 2: Nilai (30%) -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-medium text-white flex items-center gap-1.5">
+                      <i data-lucide="award" class="w-3.5 h-3.5 text-cyan-400"></i>
+                      Rata-rata Nilai Mutu (Bobot 30%)
+                    </span>
+                    <span id="val-nilai" class="font-mono text-cyan-400 font-bold">88</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="88" id="slider-nilai" oninput="LandingView.updateSimScore()" class="w-full h-1.5 bg-[#1c1d27] rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                </div>
+
+                <!-- Slider 3: Focus Timer (20%) -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-medium text-white flex items-center gap-1.5">
+                      <i data-lucide="timer" class="w-3.5 h-3.5 text-emerald-400"></i>
+                      Jam Fokus Pomodoro (Bobot 20%)
+                    </span>
+                    <span id="val-fokus" class="font-mono text-emerald-400 font-bold">80%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="80" id="slider-fokus" oninput="LandingView.updateSimScore()" class="w-full h-1.5 bg-[#1c1d27] rounded-lg appearance-none cursor-pointer accent-emerald-400">
+                </div>
+
+                <!-- Slider 4: Target (20%) -->
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-medium text-white flex items-center gap-1.5">
+                      <i data-lucide="target" class="w-3.5 h-3.5 text-purple-400"></i>
+                      Target Akademik (Bobot 20%)
+                    </span>
+                    <span id="val-target" class="font-mono text-purple-400 font-bold">90%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="90" id="slider-target" oninput="LandingView.updateSimScore()" class="w-full h-1.5 bg-[#1c1d27] rounded-lg appearance-none cursor-pointer accent-purple-400">
+                </div>
+              </div>
+
+              <button onclick="App.quickDemoLogin('galang@aura.ac.id')" class="w-full py-2.5 bg-white hover:bg-zinc-200 text-zinc-950 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                <span>Coba Hitung Aura Pada Akun Saya</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION 2: 3 FITUR UTAMA ESENSIAL -->
+      <section id="landing-features" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-[#23252a]/60 relative">
+        <div class="max-w-6xl mx-auto">
+          
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-mono text-zinc-300 tracking-wider uppercase font-semibold">Fokus & Efisien</span>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-[-0.02em] mt-2">
+              3 Fitur Inti yang Kamu Butuhkan.
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-200 mt-2 leading-relaxed">
+              Tanpa fitur berlebihan atau menu rumit. Tiga instrumen terarah untuk menunjang ritme studi mahasiswa teknik Informatika.
+            </p>
+          </div>
+
+          <!-- 3 Feature Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Card 1: Focus Timer Pomodoro with Live Interactive Timer -->
+            <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mb-4">
+                  <i data-lucide="timer" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Focus Timer Pomodoro</h3>
+                <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                  Sesi fokus 25 menit per mata kuliah untuk mengunci disiplin belajar. Durasi sesi tersimpan otomatis ke database relasional SQLite.
+                </p>
+              </div>
+
+              <!-- Interactive Live Mini Timer Widget -->
+              <div class="mt-6 p-4 rounded-2xl bg-[#08090c] border border-[#23252a] text-center">
+                <span class="text-[10px] text-zinc-300 font-mono block uppercase font-bold">Tes Timer Interaktif</span>
+                <div id="landing-timer-display" class="text-3xl font-black text-white font-mono my-1">25:00</div>
+                <div class="flex items-center justify-center gap-2 mt-2">
+                  <button id="landing-timer-btn" onclick="LandingView.toggleTimer()" class="px-3 py-1 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/30 rounded-lg text-xs font-semibold transition-all">
+                    Mulai Sesi
+                  </button>
+                  <button onclick="LandingView.resetTimer()" class="px-3 py-1 bg-[#15161e] text-zinc-300 hover:text-white rounded-lg text-xs">
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Manajemen Tugas & Deadline Alert -->
+            <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center mb-4">
+                  <i data-lucide="check-square" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Tugas & Deadline Alert</h3>
+                <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                  Pelacakan tugas perkuliahan berdasarkan prioritas (Tinggi, Sedang, Rendah) dan pengingat otomatis H-2 sebelum batas waktu berakhir.
+                </p>
+              </div>
+
+              <div class="mt-6 space-y-2">
+                <div class="p-2.5 rounded-xl bg-[#08090c] border border-[#23252a] flex items-center justify-between text-xs">
+                  <span class="text-white font-medium truncate">Laporan Akhir PBO</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0">H-2 Deadline</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-[#08090c] border border-[#23252a] flex items-center justify-between text-xs">
+                  <span class="text-white font-medium truncate">Desain ERD SQLite</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">Selesai (+100 Aura)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3: Kalkulator Nilai IPS/IPK Standar PENS -->
+            <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] flex flex-col justify-between">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mb-4">
+                  <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">Kalkulator IPS & Standar Mutu</h3>
+                <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                  Kalkulasi otomatis komponen bobot nilai (Tugas, Kuis, UTS, UAS) dengan konversi huruf mutu PENS (A, AB, B, BC, C, D, E).
+                </p>
+              </div>
+
+              <div class="mt-6 p-3 rounded-2xl bg-[#08090c] border border-[#23252a] flex items-center justify-between text-xs font-mono">
+                <div>
+                  <span class="text-zinc-300 text-[10px] block font-semibold">Formula Nilai Akhir</span>
+                  <span class="text-white font-bold">Σ(Nilai × Bobot) / 100</span>
+                </div>
+                <span class="text-base font-black text-cyan-400">3.78 IPK</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION 3: KONTEKS AKADEMIK & TIM PENGEMBANG -->
+      <section id="landing-team" class="py-20 px-4 sm:px-6 lg:px-8 border-t border-[#23252a]/60 bg-[#090a0f]">
+        <div class="max-w-6xl mx-auto">
+          
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-bold text-violet-400 tracking-wider uppercase font-mono">PENS PSDKU Lamongan</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+              Proposal Proyek & Tim Pengembang
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-200 mt-2 leading-relaxed">
+              Dikembangkan oleh 3 mahasiswa Program Studi D3 Teknik Informatika PSDKU Lamongan, Politeknik Elektronika Negeri Surabaya (PENS) untuk Mata Kuliah Pemrograman Berorientasi Objek (PBO) 2026.
+            </p>
+          </div>
+
+          <!-- Lecturer & Institution Banner -->
+          <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] mb-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div class="flex flex-col md:flex-row items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-7 h-7 text-violet-400"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-bold text-violet-400 uppercase tracking-wider font-mono">Mata Kuliah Pemrograman Berorientasi Objek (PBO)</span>
+                <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">D3 Teknik Informatika PSDKU Lamongan — PENS</h3>
+                <p class="text-xs text-zinc-300 mt-1">Dosen Pengampu: <strong class="text-white">Yunia Ikawati, S.ST, M.Tr.Kom.</strong></p>
+              </div>
+            </div>
+
+            <!-- Lightbox trigger buttons for Diagrams -->
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="App.openLightbox('/assets/diagrams/erd.png', 'Entity Relationship Diagram (ERD) 12 Tabel SQLite')" class="px-3.5 py-2 bg-[#1c1d27] hover:bg-[#252736] text-zinc-300 hover:text-white border border-[#282b33] rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-violet-400"></i>
+                <span>Buka ERD 12 Tabel</span>
+              </button>
+              <button onclick="App.openLightbox('/assets/diagrams/flowchart.png', 'Flowchart Alur Sistem Aura Improvement')" class="px-3.5 py-2 bg-[#1c1d27] hover:bg-[#252736] text-zinc-300 hover:text-white border border-[#282b33] rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+                <i data-lucide="zoom-in" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Flowchart Sistem</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Team Members Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Member 1: Galang -->
+            <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] text-center flex flex-col items-center justify-between">
+              <div>
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=160" class="w-20 h-20 rounded-2xl object-cover border-2 border-violet-500/40 mx-auto mb-4 shadow-[0_0_20px_rgba(139,92,246,0.25)]" alt="Galang">
+                <h4 class="text-base font-bold text-white">Galang Dwi Bagus Kurniawan</h4>
+                <p class="text-xs text-violet-300 font-mono mt-0.5">NIM: 3125521055</p>
+                <div class="mt-3 inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                  Backend & Relational Database
+                </div>
+                <p class="text-xs text-zinc-200 mt-3 leading-relaxed">
+                  Arsitektur 12 tabel basis data relasional SQLite, integrasi JWT, kalkulasi otomatis skor Aura, dan API Express.js.
+                </p>
+              </div>
+              <button onclick="App.quickDemoLogin('galang@aura.ac.id')" class="mt-5 w-full py-2 bg-[#15161e] hover:bg-[#1c1d27] text-white rounded-xl text-xs font-semibold border border-[#23252a] transition-all">
+                Coba Akun Galang →
+              </button>
+            </div>
+
+            <!-- Member 2: Revano -->
+            <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] text-center flex flex-col items-center justify-between">
+              <div>
+                <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=160" class="w-20 h-20 rounded-2xl object-cover border-2 border-purple-500/40 mx-auto mb-4 shadow-[0_0_20px_rgba(168,85,247,0.25)]" alt="Revano">
+                <h4 class="text-base font-bold text-white">Revano Ananda Wijaya</h4>
+                <p class="text-xs text-purple-300 font-mono mt-0.5">NIM: 3125521038</p>
+                <div class="mt-3 inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                  Frontend & UI/UX Slicing
+                </div>
+                <p class="text-xs text-zinc-200 mt-3 leading-relaxed">
+                  Slicing sistem desain Linear Dark Luxury, background shaders interaktif, transisi halaman SPA, dan responsivitas layout.
+                </p>
+              </div>
+              <button onclick="App.quickDemoLogin('revano@aura.ac.id')" class="mt-5 w-full py-2 bg-[#15161e] hover:bg-[#1c1d27] text-white rounded-xl text-xs font-semibold border border-[#23252a] transition-all">
+                Coba Akun Revano →
+              </button>
+            </div>
+
+            <!-- Member 3: Zainul -->
+            <div class="p-6 rounded-3xl bg-[#0f1015] border border-[#23252a] text-center flex flex-col items-center justify-between">
+              <div>
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-500/40 mx-auto mb-4 shadow-[0_0_20px_rgba(16,185,129,0.25)]" alt="Zainul">
+                <h4 class="text-base font-bold text-white">Moh. Zainul Bagus Salam</h4>
+                <p class="text-xs text-emerald-400 font-mono mt-0.5">NIM: 3125521048</p>
+                <div class="mt-3 inline-block px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  AI Integration & Dokumentasi
+                </div>
+                <p class="text-xs text-zinc-200 mt-3 leading-relaxed">
+                  Perancangan diagnosis AI untuk evaluasi akademik, use case diagram, flowchart sistem, serta penulisan proposal akademik PBO.
+                </p>
+              </div>
+              <button onclick="App.navigate('ai')" class="mt-5 w-full py-2 bg-[#15161e] hover:bg-[#1c1d27] text-white rounded-xl text-xs font-semibold border border-[#23252a] transition-all">
+                Lihat Modul AI →
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t border-[#23252a]/60 bg-[#060709] text-xs text-zinc-400">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="flex items-center gap-3">
+            <div class="relative w-7 h-7 shrink-0 flex items-center justify-center">
+              <div class="absolute inset-0 rounded-lg bg-violet-600/25 blur-sm"></div>
+              <img src="/assets/logo.svg" alt="Aura Logo" class="w-7 h-7 relative z-10 drop-shadow-[0_0_8px_rgba(139,92,246,0.3)]">
+            </div>
+            <div>
+              <span class="font-bold text-white text-sm">Aura Improvement</span>
+              <p class="text-[10px] text-zinc-400">Proposal Project Pemrograman Berorientasi Objek (PBO) 2026</p>
+            </div>
+          </div>
+
+          <div class="text-center md:text-right text-[11px]">
+            <p>D3 Teknik Informatika PSDKU Lamongan • Politeknik Elektronika Negeri Surabaya (PENS)</p>
+            <p class="text-zinc-400 mt-1">© 2026 Galang Dwi Bagus, Revano Ananda, Moh. Zainul. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app-container" class="flex h-screen overflow-hidden bg-[#08090c] relative hidden">
+    
+    <!-- DYNAMIC BACKGROUND SHADERS (Shaders.com WebGL Fluid Engine for Mahasiswa) -->
+    <div id="student-shader-container" class="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+      <canvas id="student-shader-canvas" class="w-full h-full object-cover pointer-events-none"></canvas>
+      <!-- Luxury Dark Vignette Overlay: Keeps all typography, data & cards crystal clear -->
+      <div id="student-shader-overlay" class="absolute inset-0 pointer-events-none transition-colors duration-500"></div>
+    </div>
+    
+    <!-- SIDEBAR (Linear Style) -->
+    <aside id="sidebar" class="w-64 bg-[#0f1015] border-r border-[#23252a] flex flex-col justify-between shrink-0 transition-all duration-300 z-30 fixed lg:relative h-full -translate-x-full lg:translate-x-0">
+      
+      <!-- Sidebar Top -->
+      <div class="p-5 border-b border-[#23252a]">
+        <div class="flex items-center gap-3">
+          <div class="relative w-9 h-9 shrink-0 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-xl bg-indigo-500/25 blur-md"></div>
+            <img src="/assets/logo.svg" alt="Aura Logo" class="w-9 h-9 relative z-10 drop-shadow-[0_0_12px_rgba(129,140,248,0.4)]">
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-bold text-white tracking-tight text-sm">AURA</h1>
+              <span class="text-[9px] font-bold px-1.5 py-0.2 bg-[#5e6ad2]/20 text-[#828fff] rounded border border-[#5e6ad2]/30 uppercase">v2.6</span>
+            </div>
+            <p class="text-[10px] text-[#b4b9c5] font-medium">Academic Platform</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+        
+        <!-- ADMINISTRATOR SECTION (Top-tier when logged in as Admin) -->
+        <div id="nav-section-admin" class="space-y-1 hidden pb-2 mb-2 border-b border-[#23252a]">
+          <div class="px-3 py-1 text-[10px] font-bold text-purple-400 uppercase tracking-wider flex items-center justify-between">
+            <span>Pusat Kontrol Admin</span>
+            <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-mono">STAFF</span>
+          </div>
+
+          <button onclick="App.navigate('admin'); AdminView.switchTab('overview')" id="nav-admin" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#8a8f98] hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 text-purple-400"></i>
+              <span>Dashboard & Analitik</span>
+            </div>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          </button>
+
+          <button onclick="App.navigate('admin'); AdminView.switchTab('users')" id="nav-admin-users" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#8a8f98] hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="users" class="w-4 h-4 text-[#828fff]"></i>
+              <span>Manajemen Mahasiswa</span>
+            </div>
+          </button>
+
+          <button onclick="App.navigate('admin'); AdminView.switchTab('tips')" id="nav-admin-tips" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#8a8f98] hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+              <span>Kurasi Tips Belajar</span>
+            </div>
+          </button>
+
+          <button onclick="App.navigate('admin'); AdminView.switchTab('system')" id="nav-admin-system" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-[#8a8f98] hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
+              <span>Kesehatan Database</span>
+            </div>
+            <span class="px-1.5 py-0.2 text-[9px] bg-emerald-500/20 text-emerald-400 rounded font-bold font-mono">12 DB</span>
+          </button>
+        </div>
+
+        <!-- STUDENT CORE NAVIGATION (Hanya untuk role Mahasiswa) -->
+        <div id="nav-section-student" class="space-y-1">
+          <div id="nav-student-header" class="px-3 py-1.5 text-[10px] font-bold text-zinc-400 uppercase tracking-wider font-mono">Fitur Utama</div>
+
+          <button onclick="App.navigate('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 text-violet-400"></i>
+              <span>Dashboard & Aura</span>
+            </div>
+            <span id="badge-aura-score" class="px-2 py-0.5 text-[10px] bg-violet-500/20 text-violet-300 rounded-full border border-violet-500/30 font-bold font-mono">88.5</span>
+          </button>
+
+          <button onclick="App.navigate('tasks')" id="nav-tasks" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="check-square" class="w-4 h-4 text-purple-400"></i>
+              <span>Tugas & Deadline</span>
+            </div>
+            <span id="badge-tasks-pending" class="px-2 py-0.5 text-[10px] bg-amber-500/20 text-amber-400 rounded-full border border-amber-500/30 font-semibold font-mono">0</span>
+          </button>
+
+          <button onclick="App.navigate('timer')" id="nav-timer" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
+              <span class="font-semibold text-white">Focus Timer</span>
+            </div>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          </button>
+
+          <button onclick="App.navigate('grades')" id="nav-grades" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="award" class="w-4 h-4 text-cyan-400"></i>
+              <span>Nilai & Evaluasi IPS</span>
+            </div>
+            <span id="badge-current-ips" class="px-2 py-0.5 text-[10px] bg-emerald-500/20 text-emerald-400 rounded-full border border-emerald-500/30 font-semibold font-mono">0.00</span>
+          </button>
+
+          <button onclick="App.navigate('courses')" id="nav-courses" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>Mata Kuliah & Jadwal</span>
+            </div>
+            <span id="badge-courses-count" class="px-2 py-0.5 text-[10px] bg-[#15161e] text-zinc-300 rounded-full border border-[#23252a] font-semibold">0</span>
+          </button>
+
+          <button onclick="App.navigate('ai')" id="nav-ai" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="bot" class="w-4 h-4 text-purple-400"></i>
+              <span>Diagnosis AI</span>
+            </div>
+            <span class="px-1.5 py-0.2 text-[9px] bg-purple-500/20 text-purple-300 rounded border border-purple-500/30 font-bold">AI</span>
+          </button>
+        </div>
+
+        <!-- DOCUMENTATION & SPECIFICATIONS SECTION (Mahasiswa & Admin) -->
+        <div id="nav-section-docs" class="pt-2 border-t border-[#23252a]/60">
+          <button onclick="App.navigate('docs')" id="nav-docs" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:bg-[#15161e] hover:text-white transition-all">
+            <div class="flex items-center gap-3">
+              <i data-lucide="layers" class="w-4 h-4 text-zinc-300"></i>
+              <span>Diagram ERD & Proposal</span>
+            </div>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sidebar User Profile Footer -->
+      <div class="p-3 border-t border-[#23252a] bg-[#0c0d11]">
+        <div class="flex items-center justify-between p-2 rounded-xl bg-[#15161e] border border-[#23252a]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="user-avatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100" class="w-8 h-8 rounded-full object-cover shrink-0 border border-[#23252a]" alt="Avatar">
+            <div class="min-w-0">
+              <p id="user-nama" class="text-xs font-bold text-white truncate">Galang Kurniawan</p>
+              <p id="user-role-badge" class="text-[10px] text-[#828fff] font-medium capitalize">Mahasiswa</p>
+            </div>
+          </div>
+          <button onclick="App.logout()" title="Keluar / Ganti Akun" class="p-1.5 text-zinc-400 hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-all">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden relative z-10">
+      
+      <!-- TOP HEADER BAR (Linear Style) -->
+      <header class="h-14 bg-[#08090c]/85 backdrop-blur-xl border-b border-[#23252a] flex items-center justify-between px-4 lg:px-8 shrink-0 z-20">
+        
+        <!-- Left: Mobile toggle & title breadcrumb -->
+        <div class="flex items-center gap-3">
+          <button onclick="App.toggleSidebar()" class="lg:hidden p-1.5 text-zinc-300 hover:bg-[#15161e] rounded-lg">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h2 id="topbar-title" class="text-sm font-bold text-white tracking-tight">Dashboard Progres Akademik</h2>
+          </div>
+        </div>
+
+        <!-- Right Header Action Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Quick 1-Click White Mode / Dark Mode Toggle -->
+          <button onclick="ThemeController.toggleLightDarkMode()" id="quick-mode-toggle" title="Beralih White Mode / Dark Mode" class="p-2 rounded-xl border border-[#23252a] bg-[#15161e] hover:bg-[#1c1d27] transition-all text-[#d0d6e0] hover:text-white shadow-sm flex items-center justify-center group" aria-label="Toggle White Mode / Dark Mode">
+            <i data-lucide="sun" id="mode-icon-sun" class="w-4 h-4 hidden text-amber-500 group-hover:rotate-45 transition-transform"></i>
+            <i data-lucide="moon" id="mode-icon-moon" class="w-4 h-4 text-indigo-400 group-hover:-rotate-12 transition-transform"></i>
+          </button>
+
+          <!-- Theme & Shaders Switcher (6 Themes + White Mode + Shaders.com Engine) -->
+          <div class="relative" id="theme-control-wrapper">
+            <button onclick="ThemeController.toggleDropdown()" id="theme-toggle-btn" title="Ganti Tema & Dynamic Shaders" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#23252a] bg-[#15161e] hover:bg-[#1c1d27] hover:border-indigo-500/40 transition-all text-xs font-semibold text-[#d0d6e0] shadow-sm group">
+              <span id="theme-btn-swatch" class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-violet-400 border border-white/20 shadow-[0_0_8px_rgba(99,102,241,0.5)] group-hover:scale-110 transition-transform"></span>
+              <span id="theme-btn-title" class="hidden md:inline font-medium text-xs">Cyber Violet</span>
+              <i data-lucide="palette" class="w-3.5 h-3.5 text-zinc-300 group-hover:text-white transition-colors"></i>
+            </button>
+
+            <!-- Theme Dropdown Popover -->
+            <div id="theme-dropdown" class="absolute right-0 mt-2 w-80 sm:w-96 bg-[#0f1015] rounded-2xl shadow-2xl border border-[#23252a] p-4 hidden modal-enter z-50">
+            </div>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button onclick="App.toggleNotificationDropdown()" class="relative p-2 text-zinc-300 hover:text-white hover:bg-[#15161e] rounded-xl transition-all">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-[#08090c] hidden"></span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            <div id="notif-dropdown" class="absolute right-0 mt-2 w-80 sm:w-96 bg-[#0f1015] rounded-2xl shadow-2xl border border-[#23252a] p-4 hidden modal-enter z-50">
+              <div class="flex items-center justify-between pb-3 border-b border-[#23252a]">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="bell-ring" class="w-4 h-4 text-[#5e6ad2]"></i>
+                  <span class="font-bold text-xs text-white">Notifikasi & Pengingat</span>
+                </div>
+                <button onclick="App.markAllNotificationsRead()" class="text-[10px] text-[#828fff] hover:underline font-medium">Tandai semua dibaca</button>
+              </div>
+              <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-[#23252a] my-2">
+                <!-- Notifications injected via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile quick edit button -->
+          <button onclick="App.openProfileModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#23252a] bg-[#15161e] hover:bg-[#1c1d27] transition-all text-xs font-semibold text-[#d0d6e0]">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-zinc-300"></i>
+            <span class="hidden sm:inline">Profil</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEW PAGES -->
+      <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        
+        <section id="view-dashboard" class="view-section active space-y-6"></section>
+        <section id="view-courses" class="view-section space-y-6"></section>
+        <section id="view-tasks" class="view-section space-y-6"></section>
+        <section id="view-grades" class="view-section space-y-6"></section>
+        <section id="view-goals" class="view-section space-y-6"></section>
+        <section id="view-notes" class="view-section space-y-6"></section>
+        <section id="view-timer" class="view-section space-y-6"></section>
+        <section id="view-score" class="view-section space-y-6"></section>
+        <section id="view-ai" class="view-section space-y-6"></section>
+        <section id="view-tips" class="view-section space-y-6"></section>
+        <section id="view-admin" class="view-section space-y-6"></section>
+        <section id="view-docs" class="view-section space-y-6"></section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL WRAPPER (Linear Dark Modal) -->
+  <div id="generic-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xl hidden p-4">
+    <div id="generic-modal-content" class="bg-[#0f1015] rounded-3xl shadow-2xl border border-[#23252a] max-w-xl w-full max-h-[90vh] overflow-y-auto modal-enter p-6 relative">
+      <div class="flex items-center justify-between pb-4 border-b border-[#23252a] mb-4">
+        <h3 id="generic-modal-title" class="text-base font-bold text-white">Judul Modal</h3>
+        <button onclick="App.closeGenericModal()" class="p-1 rounded-lg text-zinc-300 hover:text-white hover:bg-[#15161e]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="generic-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="lightbox-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-xl hidden p-4" onclick="App.closeLightbox()">
+    <div class="relative max-w-5xl max-h-[90vh] overflow-auto bg-[#0f1015] rounded-3xl p-4 shadow-2xl border border-[#23252a]" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 border-b border-[#23252a] mb-3">
+        <h4 id="lightbox-title" class="font-bold text-white text-sm">Diagram</h4>
+        <button onclick="App.closeLightbox()" class="p-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-[#15161e]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <img id="lightbox-img" src="" alt="Diagram" class="max-h-[75vh] w-auto mx-auto rounded-xl">
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- APPLICATION SCRIPTS -->
+  <script src="/js/landing.js"></script>
+  <script src="/js/shaders-bg.js"></script>
+  <script src="/js/themeController.js"></script>
+  <script src="/js/app.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/courses.js"></script>
+  <script src="/js/tasks.js"></script>
+  <script src="/js/grades.js"></script>
+  <script src="/js/goals.js"></script>
+  <script src="/js/notes.js"></script>
+  <script src="/js/timer.js"></script>
+  <script src="/js/auraScore.js"></script>
+  <script src="/js/aiEvaluation.js"></script>
+  <script src="/js/admin.js"></script>
+  <script src="/js/diagrams.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      ThemeController.init();
+      App.init();
+    });
+  </script>
+</body>
+</html>

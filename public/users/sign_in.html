@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk & Daftar - Aura Improvement</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#ffdd00',
+              hover: '#edcd00',
+              muted: '#857200',
+              foreground: '#1f1f1f',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0a0a0a;
+      color: #ededed;
+    }
+    .brand-glow {
+      box-shadow: 0 0 70px -10px rgba(255, 221, 0, 0.22);
+    }
+    /* Custom scrollbar for sign up */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+  </style>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="bg-[#0a0a0a] text-white selection:bg-[#ffdd00] selection:text-[#1f1f1f] antialiased min-h-screen overflow-x-hidden">
+
+  <div class="flex min-h-screen w-full flex-col xl:flex-row relative">
+    
+    <!-- Top-Left Floating Back Link -->
+    <div class="absolute top-6 left-6 z-30 flex items-center gap-3 text-xs text-zinc-300">
+      <a href="/" class="inline-flex items-center gap-1.5 hover:text-white transition-colors bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800/80 px-3.5 py-2 rounded-xl backdrop-blur-md shadow-sm">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>Kembali ke Beranda</span>
+      </a>
+    </div>
+
+
+
+    <!-- LEFT COLUMN: AUTH FORM -->
+    <main class="flex min-h-screen w-full shrink-0 flex-col items-center justify-center px-6 py-12 xl:w-3/5 xl:px-12 lg:px-8 bg-[#0a0a0a] overflow-y-auto transition-all duration-300">
+      
+      <!-- Center Auth Box (Dynamically switches max-w between signin and signup) -->
+      <div id="auth-box-container" class="mx-auto flex w-full max-w-sm flex-col items-center text-center transition-all duration-300">
+        
+        <!-- App Logo (Boxed geometric icon matching Kilo) -->
+        <a href="/" class="inline-flex items-center mb-5 group">
+          <div class="w-14 h-14 rounded-2xl border border-[#27272a] bg-black flex items-center justify-center p-3 transition-all duration-200 group-hover:border-zinc-500 shadow-inner group-hover:scale-105">
+            <img src="/assets/logo.svg" alt="Aura Logo" class="w-8 h-8">
+          </div>
+        </a>
+
+        <!-- Header -->
+        <h1 id="auth-title" class="text-white mb-2 text-3xl font-bold tracking-tight transition-all duration-300">Selamat Datang.</h1>
+        <p id="auth-subtitle" class="text-zinc-300 mb-8 text-sm leading-relaxed transition-all duration-300">Masuk ke akun Anda atau daftar untuk memulai studi cerdas</p>
+
+        <!-- Form Container -->
+        <div class="w-full transition-all duration-300">
+          <form id="auth-form" onsubmit="event.preventDefault(); handleAuthSubmit();" class="text-left space-y-4">
+            
+            <!-- ================= SIGN UP COMPREHENSIVE FIELDS ================= -->
+            <div id="signup-fields" class="hidden space-y-4">
+              
+              <!-- Row 1: Nama Lengkap & NIM -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="space-y-1.5">
+                  <label for="input-fullname" class="text-xs font-medium text-zinc-300 block">Nama Lengkap <span class="text-amber-400">*</span></label>
+                  <input id="input-fullname" type="text" placeholder="Galang Dwi Bagus" autocomplete="name"
+                    class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors" />
+                </div>
+                <div class="space-y-1.5">
+                  <label for="input-nim" class="text-xs font-medium text-zinc-300 block">NIM / NIP <span class="text-amber-400">*</span></label>
+                  <input id="input-nim" type="text" placeholder="3125521055"
+                    class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors" />
+                </div>
+              </div>
+
+              <!-- Row 2: Program Studi & Semester -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="space-y-1.5">
+                  <label for="input-prodi" class="text-xs font-medium text-zinc-300 block">Program Studi <span class="text-amber-400">*</span></label>
+                  <select id="input-prodi" class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors">
+                    <option value="D3 Teknik Informatika PSDKU Lamongan PENS">D3 Teknik Informatika (PSDKU Lamongan)</option>
+                    <option value="D4 Teknik Informatika PENS Sukolilo">D4 Teknik Informatika (Sukolilo)</option>
+                    <option value="D3 Teknik Multimedia Broadcasting">D3 Teknik Multimedia Broadcasting</option>
+                    <option value="D4 Teknik Komputer">D4 Teknik Komputer</option>
+                    <option value="D3 Teknik Telekomunikasi">D3 Teknik Telekomunikasi</option>
+                    <option value="D4 Sains Data Terapan">D4 Sains Data Terapan</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="input-semester" class="text-xs font-medium text-zinc-300 block">Semester Aktif <span class="text-amber-400">*</span></label>
+                  <select id="input-semester" class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors">
+                    <option value="1">Semester 1 (Ganjil)</option>
+                    <option value="2">Semester 2 (Genap)</option>
+                    <option value="3" selected>Semester 3 (Ganjil)</option>
+                    <option value="4">Semester 4 (Genap)</option>
+                    <option value="5">Semester 5 (Ganjil)</option>
+                    <option value="6">Semester 6 (Genap)</option>
+                    <option value="7">Semester 7 (Ganjil)</option>
+                    <option value="8">Semester 8 (Genap)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 3: Peran & Bidang Minat Keahlian -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="space-y-1.5">
+                  <label for="input-role" class="text-xs font-medium text-zinc-300 block">Peran Akademik <span class="text-amber-400">*</span></label>
+                  <select id="input-role" class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors">
+                    <option value="mahasiswa">Mahasiswa (Student)</option>
+                    <option value="admin">Dosen Pembimbing / Admin Kampus</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="input-minat" class="text-xs font-medium text-zinc-300 block">Fokus Minat Akademik</label>
+                  <select id="input-minat" class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors">
+                    <option value="Software Engineering & Web Development">Software Engineering & Web Development</option>
+                    <option value="Artificial Intelligence & Machine Learning">Artificial Intelligence & Machine Learning</option>
+                    <option value="Mobile App Development (Android/Flutter)">Mobile App Development (Android/Flutter)</option>
+                    <option value="Cyber Security & Ethical Hacking">Cyber Security & Ethical Hacking</option>
+                    <option value="Cloud Computing & DevOps">Cloud Computing & DevOps</option>
+                    <option value="Internet of Things (IoT) & Embedded System">Internet of Things (IoT) & Embedded System</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 4: Target IPS & Target Jam Fokus -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div class="space-y-1.5">
+                  <label for="input-target-ips" class="text-xs font-medium text-zinc-300 block">Target IPS Semester Ini</label>
+                  <select id="input-target-ips" class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors">
+                    <option value="4.00">4.00 (Sempurna / Summa Cumlaude)</option>
+                    <option value="3.85" selected>3.85 (Sangat Memuaskan / Magna Cumlaude)</option>
+                    <option value="3.75">3.75 (Memuaskan / Cumlaude)</option>
+                    <option value="3.50">3.50 (Target Standar Akademik)</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="input-target-fokus" class="text-xs font-medium text-zinc-300 block">Target Belajar Pomodoro / Hari</label>
+                  <select id="input-target-fokus" class="w-full h-10 px-3 rounded-md bg-[#0e0e11] border border-[#27272a] text-white text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors">
+                    <option value="2">2 Jam / Hari (Rekomendasi Pemula)</option>
+                    <option value="3" selected>3 Jam / Hari (Fokus Produktif)</option>
+                    <option value="4">4+ Jam / Hari (Sigma Mode Hardcore)</option>
+                  </select>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Email Address (Common for both Sign in and Sign up) -->
+            <div class="space-y-1.5">
+              <label for="input-email" class="text-sm font-medium text-white block">Alamat Email <span id="label-email-req" class="text-amber-400 hidden">*</span></label>
+              <input id="input-email" type="email" placeholder="kamu@aura.ac.id" autocomplete="email" required oninput="handleEmailInput(this.value)"
+                class="w-full h-11 px-3.5 rounded-md bg-[#0a0a0a] border border-[#27272a] text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors" />
+            </div>
+
+            <!-- Password -->
+            <div id="group-password" class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="input-password" class="text-sm font-medium text-white block">Password <span id="label-pass-req" class="text-amber-400 hidden">*</span></label>
+                <a href="javascript:void(0)" onclick="handleForgotPassword()" id="link-forgot-pass" class="text-xs text-zinc-300 hover:text-white transition-colors">Lupa password?</a>
+              </div>
+              <div class="relative">
+                <input id="input-password" type="password" placeholder="••••••••" autocomplete="current-password"
+                  class="w-full h-11 px-3.5 pr-10 rounded-md bg-[#0a0a0a] border border-[#27272a] text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors" />
+                <button type="button" onclick="togglePasswordVisibility('input-password', 'eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors p-1 cursor-pointer">
+                  <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Password Confirmation (Only in Sign Up) -->
+            <div id="group-confirm-password" class="space-y-1.5 hidden">
+              <label for="input-confirm-password" class="text-xs font-medium text-zinc-300 block">Konfirmasi Password <span class="text-amber-400">*</span></label>
+              <div class="relative">
+                <input id="input-confirm-password" type="password" placeholder="Ulangi password"
+                  class="w-full h-10 px-3 pr-10 rounded-md bg-[#0e0e11] border border-[#27272a] text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-colors" />
+                <button type="button" onclick="togglePasswordVisibility('input-confirm-password', 'eye-confirm-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors p-1 cursor-pointer">
+                  <i data-lucide="eye" id="eye-confirm-icon" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Submit Button (Mustard gold #857200 inactive, vibrant #ffdd00 active) -->
+            <button id="btn-submit" type="submit"
+              class="w-full h-11 rounded-md bg-[#857200] text-white/90 font-semibold text-sm transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer shadow-md mt-4">
+              <span id="btn-submit-text">Lanjutkan dengan Email</span>
+            </button>
+          </form>
+
+          <!-- Status / Error Alert -->
+          <div id="auth-alert" class="hidden mt-4 p-3 rounded-md text-xs font-medium text-left border"></div>
+
+          <!-- Divider: or (Only in Sign In mode) -->
+          <div id="auth-divider" class="my-5 flex items-center gap-3">
+            <div class="h-px w-full bg-[#27272a] flex-1"></div>
+            <span class="text-xs font-medium text-zinc-400 font-semibold">atau</span>
+            <div class="h-px w-full bg-[#27272a] flex-1"></div>
+          </div>
+
+          <!-- Quick Demo Buttons (Only in Sign In mode) -->
+          <div id="demo-buttons-group" class="space-y-2">
+            
+            <!-- Quick Demo 1: Galang Mahasiswa -->
+            <button type="button" onclick="loginDemo('galang')"
+              class="w-full h-10 px-4 rounded-md border border-[#27272a] bg-[#121212] hover:bg-[#1b1b1e] hover:border-emerald-500/40 text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition-all cursor-pointer group">
+              <span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold border border-emerald-500/40">G</span>
+              <span>Masuk Cepat Demo: Galang (Mahasiswa)</span>
+            </button>
+
+            <!-- Quick Demo 2: Admin / Dosen -->
+            <button type="button" onclick="loginDemo('admin')"
+              class="w-full h-10 px-4 rounded-md border border-[#27272a] bg-[#121212] hover:bg-[#1b1b1e] hover:border-amber-500/40 text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition-all cursor-pointer group">
+              <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px] font-bold border border-amber-500/40">A</span>
+              <span>Masuk Cepat Demo: Dosen / Admin (Staff)</span>
+            </button>
+
+          </div>
+
+          <!-- Mode Toggle: Sign in vs Sign up -->
+          <p class="text-sm text-zinc-300 mt-6">
+            <span id="toggle-prompt">Belum punya akun?</span>
+            <button type="button" onclick="toggleAuthMode()" id="toggle-btn" class="text-amber-400 font-semibold hover:underline ml-1 cursor-pointer">Daftar Akun Baru</button>
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- Left Bottom Links -->
+      <div class="w-full max-w-sm mx-auto flex items-center justify-center gap-4 text-xs text-zinc-400 mt-10">
+        <a href="/" class="hover:text-zinc-400 transition-colors">Aura Improvement</a>
+        <span>•</span>
+        <a href="https://pens.ac.id" target="_blank" class="hover:text-zinc-400 transition-colors">PENS Surabaya</a>
+        <span>•</span>
+        <a href="javascript:void(0)" onclick="handleHelpInfo()" class="hover:text-zinc-400 transition-colors">Bantuan Masuk</a>
+      </div>
+
+    </main>
+
+    <!-- RIGHT COLUMN: MARKETING CARD & VIVID HARMONIC FLUID SHADER -->
+    <aside class="relative isolate hidden min-h-screen w-2/5 shrink-0 flex-col items-center justify-center overflow-hidden px-10 xl:flex bg-[#050508] border-l border-[#27272a]">
+      
+      <!-- Vivid Canvas Shader in Background (High Vibrancy & Glowing Orbs) -->
+      <canvas id="kilo-fluid-canvas" class="pointer-events-none absolute inset-0 z-0 w-full h-full opacity-90"></canvas>
+      
+      <!-- Glowing Radial Ambient Highlight -->
+      <div class="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(255,221,0,0.14)_0%,rgba(99,102,241,0.08)_40%,transparent_75%)]"></div>
+
+      <!-- Center Floating Marketing Glass Card -->
+      <div class="relative z-10 w-full max-w-md">
+        <div style="background-color:rgba(10, 10, 14, 0.82)" class="border border-white/10 rounded-2xl p-8 shadow-2xl backdrop-blur-xl flex flex-col brand-glow">
+          
+          <!-- Heading (Bahasa Indonesia) -->
+          <h2 class="flex flex-col text-center text-balance mb-8">
+            <span class="text-white text-3xl font-bold tracking-tight leading-[1.18]">Satu platform akademik.</span>
+            <span class="text-white text-3xl font-bold tracking-tight leading-[1.18]">Semua disiplin ilmu.</span>
+            <span class="text-[#ffdd00] text-3xl font-bold tracking-tight leading-[1.18]">Tanpa biaya langganan.</span>
+          </h2>
+
+          <!-- Checklist items with Yellow Checkmarks (Bahasa Indonesia) -->
+          <ul class="flex flex-col gap-4 text-left">
+            
+            <li class="flex items-start gap-3">
+              <div class="w-5 h-5 rounded-full bg-amber-400/20 text-[#ffdd00] flex items-center justify-center shrink-0 mt-0.5 border border-amber-400/30">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-white text-sm font-semibold leading-snug">Asisten AI Akademik Terdepan.</span>
+                <span class="text-zinc-200 text-xs leading-relaxed">Diagnosa otomatis performa studi, evaluasi IPS, dan analisis tugas.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <div class="w-5 h-5 rounded-full bg-amber-400/20 text-[#ffdd00] flex items-center justify-center shrink-0 mt-0.5 border border-amber-400/30">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-white text-sm font-semibold leading-snug">Fleksibel di Mana Saja Anda Belajar.</span>
+                <span class="text-zinc-200 text-xs leading-relaxed">Desain modern Linear Dark, visual responsif, dan cloud database.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <div class="w-5 h-5 rounded-full bg-amber-400/20 text-[#ffdd00] flex items-center justify-center shrink-0 mt-0.5 border border-amber-400/30">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-white text-sm font-semibold leading-snug">500+ Menit Timer Fokus Pomodoro.</span>
+                <span class="text-zinc-200 text-xs leading-relaxed">Durasi belajar mandiri tercatat langsung ke log riwayat studi SQLite.</span>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <div class="w-5 h-5 rounded-full bg-amber-400/20 text-[#ffdd00] flex items-center justify-center shrink-0 mt-0.5 border border-amber-400/30">
+                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="text-white text-sm font-semibold leading-snug">Open Source & Berorientasi Objek Java.</span>
+                <span class="text-zinc-200 text-xs leading-relaxed">Transparansi algoritma penilaian dan kompatibel kurikulum PBO PENS.</span>
+              </div>
+            </li>
+
+          </ul>
+
+
+
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- AUTH LOGIC & ENHANCED VIVID SHADER -->
+  <script>
+    lucide.createIcons();
+
+    let authMode = (window.location.pathname.includes('sign_up') || window.location.search.includes('signup')) ? 'signup' : 'signin';
+
+    function initMode() {
+      if (authMode === 'signup') {
+        authMode = 'signin';
+        toggleAuthMode();
+      }
+    }
+
+    function handleEmailInput(val) {
+      const btn = document.getElementById('btn-submit');
+      if (val && val.trim().length > 2) {
+        btn.classList.remove('bg-[#857200]', 'text-white/90');
+        btn.classList.add('bg-[#ffdd00]', 'hover:bg-[#edcd00]', 'text-[#1f1f1f]', 'font-semibold');
+      } else {
+        btn.classList.add('bg-[#857200]', 'text-white/90');
+        btn.classList.remove('bg-[#ffdd00]', 'hover:bg-[#edcd00]', 'text-[#1f1f1f]', 'font-semibold');
+      }
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'signin' ? 'signup' : 'signin';
+      
+      const box = document.getElementById('auth-box-container');
+      const title = document.getElementById('auth-title');
+      const subtitle = document.getElementById('auth-subtitle');
+      const signupFields = document.getElementById('signup-fields');
+      const groupConfirmPass = document.getElementById('group-confirm-password');
+      const btnSubmitText = document.getElementById('btn-submit-text');
+      const togglePrompt = document.getElementById('toggle-prompt');
+      const toggleBtn = document.getElementById('toggle-btn');
+      const linkForgotPass = document.getElementById('link-forgot-pass');
+      const authDivider = document.getElementById('auth-divider');
+      const demoButtonsGroup = document.getElementById('demo-buttons-group');
+      const labelEmailReq = document.getElementById('label-email-req');
+      const labelPassReq = document.getElementById('label-pass-req');
+      const alertBox = document.getElementById('auth-alert');
+      alertBox.classList.add('hidden');
+
+      if (authMode === 'signup') {
+        // Expand width for rich form grid
+        box.classList.remove('max-w-sm');
+        box.classList.add('max-w-xl');
+
+        title.textContent = 'Daftar Akun Baru.';
+        subtitle.textContent = 'Lengkapi profil studi Anda untuk mulai memantau capaian akademik';
+        signupFields.classList.remove('hidden');
+        groupConfirmPass.classList.remove('hidden');
+        labelEmailReq.classList.remove('hidden');
+        labelPassReq.classList.remove('hidden');
+        btnSubmitText.textContent = 'Buat Akun Mahasiswa / Dosen';
+        togglePrompt.textContent = 'Sudah memiliki akun terdaftar?';
+        toggleBtn.textContent = 'Masuk di Sini';
+        if (linkForgotPass) linkForgotPass.classList.add('hidden');
+        if (authDivider) authDivider.classList.add('hidden');
+        if (demoButtonsGroup) demoButtonsGroup.classList.add('hidden');
+      } else {
+        // Compact width for sign in
+        box.classList.remove('max-w-xl');
+        box.classList.add('max-w-sm');
+
+        title.textContent = 'Selamat Datang.';
+        subtitle.textContent = 'Masuk ke akun Anda atau daftar untuk memulai studi cerdas';
+        signupFields.classList.add('hidden');
+        groupConfirmPass.classList.add('hidden');
+        labelEmailReq.classList.add('hidden');
+        labelPassReq.classList.add('hidden');
+        btnSubmitText.textContent = 'Lanjutkan dengan Email';
+        togglePrompt.textContent = 'Belum punya akun?';
+        toggleBtn.textContent = 'Daftar Akun Baru';
+        if (linkForgotPass) linkForgotPass.classList.remove('hidden');
+        if (authDivider) authDivider.classList.remove('hidden');
+        if (demoButtonsGroup) demoButtonsGroup.classList.remove('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (!input || !icon) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function showAlert(message, type = 'error') {
+      const alertBox = document.getElementById('auth-alert');
+      alertBox.classList.remove('hidden', 'bg-red-950/50', 'border-red-800', 'text-red-300', 'bg-emerald-950/50', 'border-emerald-800', 'text-emerald-300');
+      if (type === 'error') {
+        alertBox.classList.add('bg-red-950/50', 'border-red-800', 'text-red-300');
+      } else {
+        alertBox.classList.add('bg-emerald-950/50', 'border-emerald-800', 'text-emerald-300');
+      }
+      alertBox.textContent = message;
+    }
+
+    async function handleAuthSubmit() {
+      const email = document.getElementById('input-email').value.trim();
+      const password = document.getElementById('input-password').value;
+      const btn = document.getElementById('btn-submit');
+
+      if (!email) {
+        showAlert('Silakan masukkan alamat email Anda.');
+        return;
+      }
+
+      // Quick Demo shortcut if email entered without password
+      if (authMode === 'signin' && !password && (email.includes('galang') || email.includes('admin'))) {
+        const demoRole = email.includes('admin') ? 'admin' : 'galang';
+        loginDemo(demoRole);
+        return;
+      }
+
+      if (!password) {
+        showAlert('Silakan masukkan password akun Anda.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      try {
+        if (authMode === 'signup') {
+          const fullname = document.getElementById('input-fullname').value.trim();
+          const nim = document.getElementById('input-nim').value.trim();
+          const prodi = document.getElementById('input-prodi').value;
+          const semester = document.getElementById('input-semester').value;
+          const role = document.getElementById('input-role').value;
+          const minat = document.getElementById('input-minat').value;
+          const targetIps = document.getElementById('input-target-ips').value;
+          const confirmPassword = document.getElementById('input-confirm-password').value;
+
+          if (!fullname) {
+            showAlert('Nama lengkap wajib diisi.');
+            btn.disabled = false;
+            btn.classList.remove('opacity-70');
+            return;
+          }
+
+          if (password.length < 6) {
+            showAlert('Password minimal harus 6 karakter.');
+            btn.disabled = false;
+            btn.classList.remove('opacity-70');
+            return;
+          }
+
+          if (password !== confirmPassword) {
+            showAlert('Konfirmasi password tidak cocok. Silakan periksa kembali.');
+            btn.disabled = false;
+            btn.classList.remove('opacity-70');
+            return;
+          }
+
+          const payload = {
+            nama: fullname,
+            nim: nim || null,
+            email: email,
+            password: password,
+            prodi: prodi,
+            semester: semester,
+            role: role,
+            bidang_minat: minat,
+            target_ips: targetIps
+          };
+
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          if (data.success && data.data && data.data.token) {
+            localStorage.setItem('aura_token', data.data.token);
+            showAlert('Pendaftaran profil akademik berhasil! Mengalihkan ke dashboard...', 'success');
+            setTimeout(() => {
+              window.location.href = role === 'admin' ? '/#admin' : '/#dashboard';
+            }, 600);
+          } else {
+            showAlert(data.message || 'Pendaftaran gagal. Silakan periksa data Anda.');
+          }
+        } else {
+          // Sign In
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+
+          const data = await res.json();
+          if (data.success && data.data && data.data.token) {
+            localStorage.setItem('aura_token', data.data.token);
+            showAlert('Login berhasil! Mengalihkan ke aplikasi...', 'success');
+            setTimeout(() => {
+              window.location.href = (data.data.user && data.data.user.role === 'admin') ? '/#admin' : '/#dashboard';
+            }, 400);
+          } else {
+            showAlert(data.message || 'Email atau password yang Anda masukkan tidak sesuai.');
+          }
+        }
+      } catch (err) {
+        console.error('Auth request failed:', err);
+        showAlert('Terjadi kesalahan koneksi server: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    }
+
+    async function loginDemo(role) {
+      try {
+        const label = role === 'admin' ? 'Dosen / Admin' : 'Galang Mahasiswa';
+        showAlert('Menghubungkan ke akun demo ' + label + '...', 'success');
+        const res = await fetch('/api/auth/quick-switch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: role === 'admin' ? 'admin' : 'mahasiswa' })
+        });
+        const data = await res.json();
+        if (data.success && data.data && data.data.token) {
+          localStorage.setItem('aura_token', data.data.token);
+          if (data.data.user) localStorage.setItem('aura_user', JSON.stringify(data.data.user));
+          setTimeout(() => {
+            window.location.href = role === 'admin' ? '/#admin' : '/#dashboard';
+          }, 400);
+        } else {
+          showAlert(data.message || 'Gagal masuk akun demo.');
+        }
+      } catch (err) {
+        console.error('Demo login error:', err);
+        showAlert('Gagal menghubungi server demo: ' + err.message);
+      }
+    }
+
+    function handleForgotPassword() {
+      showAlert('Untuk reset password akun mahasiswa/dosen, silakan hubungi admin di admin@aura.ac.id');
+    }
+
+    function handleHelpInfo() {
+      showAlert('Gunakan akun demo Galang atau Admin untuk langsung mencoba seluruh fitur Aura tanpa registrasi.', 'success');
+    }
+
+    initMode();
+
+    // =========================================================================
+    // VIVID HARMONIC FLUID & PLASMA SHADER (High Vibrancy & Smooth Fluid Waves)
+    // =========================================================================
+    (function initVividShader() {
+      const canvas = document.getElementById('kilo-fluid-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+      let time = 0;
+      let mouseX = 0, mouseY = 0;
+      let targetMouseX = 0, targetMouseY = 0;
+
+      function resize() {
+        const parent = canvas.parentElement;
+        width = canvas.width = parent.offsetWidth;
+        height = canvas.height = parent.offsetHeight;
+        targetMouseX = width * 0.5;
+        targetMouseY = height * 0.5;
+        mouseX = targetMouseX;
+        mouseY = targetMouseY;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        targetMouseX = e.clientX - rect.left;
+        targetMouseY = e.clientY - rect.top;
+      });
+
+      // Luminous floating particle nodes
+      const particles = [];
+      for (let i = 0; i < 28; i++) {
+        particles.push({
+          x: Math.random() * (width || 500),
+          y: Math.random() * (height || 800),
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: (Math.random() - 0.5) * 0.6,
+          size: Math.random() * 2.5 + 1.2,
+          alpha: Math.random() * 0.5 + 0.3
+        });
+      }
+
+      function draw() {
+        time += 0.012;
+        mouseX += (targetMouseX - mouseX) * 0.05;
+        mouseY += (targetMouseY - mouseY) * 0.05;
+
+        // Base clear
+        ctx.fillStyle = '#050508';
+        ctx.fillRect(0, 0, width, height);
+
+        // --- ORB 1: Vibrant Golden Aura Plasma (Center-Left) ---
+        const o1x = width * 0.45 + Math.sin(time * 0.8) * (width * 0.28) + (mouseX - width * 0.5) * 0.12;
+        const o1y = height * 0.35 + Math.cos(time * 0.6) * (height * 0.20) + (mouseY - height * 0.5) * 0.12;
+        const grad1 = ctx.createRadialGradient(o1x, o1y, 20, o1x, o1y, width * 0.65);
+        grad1.addColorStop(0, 'rgba(255, 221, 0, 0.45)');
+        grad1.addColorStop(0.35, 'rgba(234, 179, 8, 0.25)');
+        grad1.addColorStop(0.7, 'rgba(180, 83, 9, 0.08)');
+        grad1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad1;
+        ctx.fillRect(0, 0, width, height);
+
+        // --- ORB 2: Electric Indigo & Violet Plasma (Lower-Right) ---
+        const o2x = width * 0.55 + Math.cos(time * 0.7) * (width * 0.30);
+        const o2y = height * 0.68 + Math.sin(time * 0.9) * (height * 0.22);
+        const grad2 = ctx.createRadialGradient(o2x, o2y, 30, o2x, o2y, width * 0.7);
+        grad2.addColorStop(0, 'rgba(99, 102, 241, 0.42)');
+        grad2.addColorStop(0.4, 'rgba(139, 92, 246, 0.22)');
+        grad2.addColorStop(0.75, 'rgba(79, 70, 229, 0.06)');
+        grad2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad2;
+        ctx.fillRect(0, 0, width, height);
+
+        // --- ORB 3: Deep Emerald & Cyan Plasma (Upper-Right) ---
+        const o3x = width * 0.75 + Math.sin(time * 1.1) * (width * 0.22);
+        const o3y = height * 0.22 + Math.cos(time * 0.8) * (height * 0.18);
+        const grad3 = ctx.createRadialGradient(o3x, o3y, 20, o3x, o3y, width * 0.55);
+        grad3.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
+        grad3.addColorStop(0.45, 'rgba(14, 165, 233, 0.18)');
+        grad3.addColorStop(0.8, 'rgba(5, 150, 105, 0.04)');
+        grad3.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad3;
+        ctx.fillRect(0, 0, width, height);
+
+        // --- ORB 4: Pulsing Center Warmth (Behind the glass card) ---
+        const grad4 = ctx.createRadialGradient(width * 0.5, height * 0.5, 10, width * 0.5, height * 0.5, width * 0.45);
+        const pulse = 0.25 + 0.1 * Math.sin(time * 2.0);
+        grad4.addColorStop(0, `rgba(255, 221, 0, ${pulse})`);
+        grad4.addColorStop(0.5, 'rgba(234, 179, 8, 0.08)');
+        grad4.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad4;
+        ctx.fillRect(0, 0, width, height);
+
+        // --- Floating Ambient Nodes & Constellations ---
+        ctx.fillStyle = '#ffffff';
+        particles.forEach((p, idx) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+          if (p.y < 0) p.y = height;
+          if (p.y > height) p.y = 0;
+
+          const shimmer = p.alpha * (0.7 + 0.3 * Math.sin(time * 3 + idx));
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 235, 150, ${shimmer})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: aura-academic
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEFAULT_AI_MODEL
+        value: gemini-3.6-flash
+      - key: GEMINI_PROXY_URL
+        value: https://aura-gemini-proxy.onrender.com
+      - key: GEMINI_PROXY_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_AI_API_KEY
+        sync: false
+      - key: SHADERS_API_KEY
+        sync: false
+      - key: SHADERS_PROJECT_ID
+        sync: false
+      - key: SHADERS_SHADER_ID
+        sync: false
