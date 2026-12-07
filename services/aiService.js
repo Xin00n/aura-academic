@@ -164,7 +164,7 @@ ${query}`;
     for (const candidate of [...new Set(candidates)]) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
         const auth = this.getGeminiAuth(apiKey);
         const response = await fetch(this.geminiUrl(auth, candidate), {
           method: 'POST',
@@ -465,7 +465,7 @@ SYARAT MUTLAK:
 }`;
 
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 12000);
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
 
         // shortcut: model utama sering lambat untuk JSON terstruktur, pakai flash-lite yang cepat
         const weightModel = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'].includes(model)
