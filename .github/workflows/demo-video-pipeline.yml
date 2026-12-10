@@ -98,10 +98,11 @@ jobs:
           path: video-studio/public/recordings
 
       - name: Render Remotion chunk @ 60fps (4-core concurrency)
+        working-directory: video-studio
         run: |
-          mkdir -p video-studio/out
-          npx --prefix video-studio remotion render aura-academic-demo \
-            "video-studio/out/chunk-${{ matrix.chunk }}.mp4" \
+          mkdir -p out
+          npx remotion render aura-academic-demo \
+            "out/chunk-${{ matrix.chunk }}.mp4" \
             --frames="${{ matrix.frames }}" \
             --fps=60 \
             --gl=swangle \
