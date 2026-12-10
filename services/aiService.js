@@ -3,10 +3,10 @@ const path = require('path');
 const { getAiConfig, saveAiConfig } = require('../config/aiConfig');
 
 class AiService {
-  static getGeminiAuth(apiKey) {
+  static getGeminiAuth(apiKey, forceDirect = false) {
     const proxyUrl = (process.env.GEMINI_PROXY_URL || '').trim().replace(/\/$/, '');
     const proxySecret = (process.env.GEMINI_PROXY_SECRET || '').trim();
-    const useProxy = Boolean(proxyUrl && proxySecret && apiKey && !apiKey.startsWith('AIza'));
+    const useProxy = !forceDirect && Boolean(proxyUrl && proxySecret && apiKey && !apiKey.startsWith('AIza'));
     const headers = {};
     if (useProxy) headers['x-proxy-secret'] = proxySecret;
     if (apiKey && !apiKey.startsWith('AIza')) headers['x-goog-api-key'] = apiKey;
@@ -119,6 +119,7 @@ class AiService {
   /**
    * Interactive AI Study Consultation
    * Answers academic questions, PBO concept explanations, study pacing, and course tips.
+   * Falls back to Aura Academic AI Engine if Gemini API key is unconfigured/suspended/unreachable.
    */
   static async consultAiAssistant({ query, topic, history, userId, userProfile, academicSummary }) {
     const cfg = getAiConfig();
@@ -126,13 +127,13 @@ class AiService {
     const model = cfg.model || 'gemini-3.6-flash';
 
     if (!apiKey || apiKey === 'your_google_ai_studio_api_key') {
-      return {
-        success: false,
-        status: 'UNCONFIGURED',
-        topic: topic || 'Konfigurasi AI',
-        model_used: `Google Gemini (${model})`,
-        answer: 'Asisten AI belum dapat digunakan karena API key Gemini belum dikonfigurasi. Buka tab **Engine & Uji Koneksi**, lalu masukkan API key Google AI Studio yang aktif.'
-      };
+      return this.generateLocalConsultResponse({
+        query,
+        topic,
+        userProfile,
+        academicSummary,
+        reason: 'API key Gemini belum dikonfigurasi'
+      });
     }
 
     const historyText = Array.isArray(history)
@@ -156,52 +157,129 @@ ${historyText || '(belum ada)'}
 Pertanyaan terbaru:
 ${query}`;
 
-    const fastFallbacks = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
-    // shortcut: model utama yang lambat (>20s) dilewati, chat langsung pakai fallback cepat
-    const candidates = fastFallbacks.includes(model) ? [model] : [...fastFallbacks, model];
+    const fastFallbacks = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+    const candidates = [...new Set(fastFallbacks.includes(model) ? [model, ...fastFallbacks] : [...fastFallbacks, model])];
+    const authModes = [this.getGeminiAuth(apiKey, false)];
+    if (authModes[0].useProxy) {
+      authModes.push(this.getGeminiAuth(apiKey, true));
+    }
+
     let lastError = null;
 
-    for (const candidate of [...new Set(candidates)]) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 25000);
-        const auth = this.getGeminiAuth(apiKey);
-        const response = await fetch(this.geminiUrl(auth, candidate), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...auth.headers },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 900 }
-          }),
-          signal: controller.signal
-        }).finally(() => clearTimeout(timeoutId));
-        const data = await response.json().catch(() => ({}));
-        const answer = data.candidates?.[0]?.content?.parts?.filter(p => p.text).map(p => p.text).join('').trim();
+    for (const auth of authModes) {
+      let abortedByAuth = false;
+      for (const candidate of candidates) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 15000);
+          const response = await fetch(this.geminiUrl(auth, candidate), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...auth.headers },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.7, maxOutputTokens: 900 }
+            }),
+            signal: controller.signal
+          }).finally(() => clearTimeout(timeoutId));
+          const data = await response.json().catch(() => ({}));
+          const answer = data.candidates?.[0]?.content?.parts?.filter(p => p.text).map(p => p.text).join('').trim();
 
-        if (response.ok && answer) {
-          return {
-            success: true,
-            topic: topic || 'Konsultasi Akademik',
-            model_used: `Google Gemini (${candidate})`,
-            answer
-          };
+          if (response.ok && answer) {
+            return {
+              success: true,
+              topic: topic || 'Konsultasi Akademik',
+              model_used: `Google Gemini (${candidate})`,
+              answer
+            };
+          }
+
+          lastError = { status: response.status, message: data.error?.message || `HTTP ${response.status}` };
+          if (response.status === 403 && !auth.useProxy) {
+            abortedByAuth = true;
+            break;
+          }
+        } catch (error) {
+          lastError = { status: 'ERROR', message: error.message };
         }
-
-        lastError = { status: response.status, message: data.error?.message || `HTTP ${response.status}` };
-        if (response.status === 403) break;
-      } catch (error) {
-        lastError = { status: 'ERROR', message: error.message };
       }
+      if (abortedByAuth) break;
+    }
+
+    console.warn('Gemini chat fallback to local engine:', lastError?.message || 'unknown error');
+    return this.generateLocalConsultResponse({
+      query,
+      topic,
+      userProfile,
+      academicSummary,
+      reason: lastError?.message
+    });
+  }
+
+  /**
+   * Local Intelligent Academic Consultation Fallback
+   */
+  static generateLocalConsultResponse({ query, topic, userProfile, academicSummary, reason }) {
+    const q = (query || '').toLowerCase();
+    const nama = userProfile?.nama ? userProfile.nama.split(' ')[0] : 'Mahasiswa';
+    const ips = Number(academicSummary?.estimatedIps || 0);
+    const aura = Number(academicSummary?.auraScore || 85);
+    const courses = Array.isArray(academicSummary?.courseDetails) ? academicSummary.courseDetails : [];
+    const taskStats = academicSummary?.taskStats || {};
+    const studyStats = academicSummary?.studyStats || {};
+
+    let answer = '';
+
+    if (q.includes('polymorphism') || q.includes('inheritance') || q.includes('pbo') || q.includes('oop') || q.includes('java')) {
+      answer = `Halo ${nama}! Berikut ringkasan konsep **Inheritance & Polymorphism** dalam PBO Java:\n\n` +
+        `1. **Inheritance (Pewarisan)**: Class anak (\`extends\`) mewarisi atribut dan method dari class induk agar kode tidak duplikatif.\n` +
+        `   Contoh: \`class MahasiswaAktif extends Mahasiswa { ... }\`\n\n` +
+        `2. **Polymorphism (Banyak Bentuk)**:\n` +
+        `   • **Method Overriding** (Runtime): Subclass menimpa method milik superclass dengan implementasi spesifik (\`@Override\`).\n` +
+        `   • **Method Overloading** (Compile-time): Beberapa method bernama sama dalam satu class dengan parameter berbeda.\n\n` +
+        `Tips praktikum: biasakan membuat superclass/interface terlebih dahulu, lalu uji pemanggilan via referensi tipe induk (\`Mahasiswa m = new MahasiswaAktif();\`).`;
+    } else if (q.includes('pomodoro') || q.includes('jadwal') || q.includes('waktu') || q.includes('fokus')) {
+      const weeklyHrs = studyStats.weeklyHours ?? 0;
+      answer = `Halo ${nama}! Saat ini catatan belajar fokus mingguan Anda berada di **${weeklyHrs} jam** (${studyStats.weeklyMinutes ?? 0} menit).\n\n` +
+        `Rekomendasi pembagian **Focus Timer Pomodoro** untuk mata kuliah praktikum:\n` +
+        `• **Sesi 1 (25 menit)**: Review modul/konsep & siapkan environment coding.\n` +
+        `• **Jeda (5 menit)**: Istirahat mata & peregangan.\n` +
+        `• **Sesi 2–3 (2x25 menit)**: Implementasi kode praktikum & debugging.\n` +
+        `• **Sesi 4 (25 menit)**: Uji edge case, rapikan logbook, dan commit.\n\n` +
+        `Targetkan minimal **3–4 blok Pomodoro (75–100 menit)** per mata kuliah praktikum tiap minggu agar konsisten.`;
+    } else if (q.includes('bobot') || q.includes('komponen') || q.includes('100%')) {
+      answer = `Halo ${nama}! Untuk pembobotan komponen nilai agar seimbang **100%** sesuai kurikulum vokasi PENS:\n\n` +
+        `• **Praktikum Lab**: Tugas 15% · Kuis 10% · Praktikum 35% · UTS 20% · UAS 20% · Proyek 0%\n` +
+        `• **Campuran (Teori & Praktik)**: Tugas 15% · Kuis 10% · Praktikum 25% · UTS 20% · UAS 20% · Proyek 10%\n` +
+        `• **Proyek Rekayasa**: Tugas 15% · Kuis 5% · Praktikum 15% · UTS 10% · UAS 15% · Proyek 40%\n` +
+        `• **Teori Murni**: Tugas 20% · Kuis 15% · Praktikum 0% · UTS 30% · UAS 35% · Proyek 0%\n\n` +
+        `Anda juga bisa langsung memakai tombol **Rekomendasi Bobot AI** di halaman Nilai untuk menghitung estimasi otomatis per mata kuliah.`;
+    } else if (q.includes('ips') || q.includes('aura') || q.includes('emas') || q.includes('nilai') || q.includes('ipk')) {
+      const sorted = courses.filter(c => c.final_score !== null).sort((a, b) => a.final_score - b.final_score);
+      const lowest = sorted[0];
+      answer = `Halo ${nama}! Berdasarkan data akademik Anda saat ini:\n` +
+        `• **Estimasi IPS**: ${ips.toFixed(2)} / 4.00\n` +
+        `• **Aura Score**: ${aura} (${aura >= 85 ? 'Aura Emas' : 'Menuju Aura Emas ≥ 85'})\n` +
+        `• **Ketuntasan Tugas**: ${taskStats.completionRate ?? 100}% (${taskStats.pendingCount ?? 0} pending, ${taskStats.overdueCount ?? 0} terlambat)\n\n` +
+        `**Strategi Akselerasi:**\n` +
+        (lowest ? `1. Prioritaskan penguatan pada **${lowest.nama_mk}** (skor saat ini ${lowest.final_score}) untuk mendongkrak bobot SKS.\n` : `1. Jaga konsistensi nilai formatif (Tugas, Kuis, Praktikum) di atas 85.\n`) +
+        `2. Selesaikan tugas sebelum deadline agar tidak kehilangan poin disiplin.\n` +
+        `3. Tambahkan minimal 2 sesi Focus Timer (50 menit) per minggu untuk mengunci Aura Emas.`;
+    } else {
+      answer = `Halo ${nama}! Saya siap membantu konsultasi akademik Anda.\n\n` +
+        `Ringkasan kondisi studi Anda saat ini:\n` +
+        `• **Mata Kuliah Aktif**: ${academicSummary?.coursesCount ?? courses.length} MK (${academicSummary?.totalSks ?? 0} SKS)\n` +
+        `• **Estimasi IPS**: ${ips.toFixed(2)} | **Aura Score**: ${aura}\n` +
+        `• **Tugas**: ${taskStats.completedCount ?? 0} selesai, ${taskStats.pendingCount ?? 0} pending\n\n` +
+        `Terkait pertanyaan Anda (*"${query}"*), fokuskan langkah pada: (1) memetakan prioritas deadline terdekat, (2) memecah materi menjadi blok Pomodoro 25 menit, dan (3) mengecek komponen nilai berbobot terbesar di halaman Nilai.`;
     }
 
     return {
-      success: false,
-      status: lastError?.status === 403 ? 'ACCESS_DENIED' : 'ERROR',
-      topic: topic || 'Kesalahan Koneksi AI',
-      model_used: `Google Gemini (${model})`,
-      answer: lastError?.status === 403
-        ? 'Gemini menolak API key yang digunakan (403 PERMISSION_DENIED). Perbarui API key Google AI Studio yang aktif dan belum dinonaktifkan pada tab Engine & Uji Koneksi.'
-        : `Asisten Gemini belum dapat menjawab karena koneksi AI bermasalah: ${lastError?.message || 'tidak ada respons'}`
+      success: true,
+      is_fallback: true,
+      topic: topic || 'Konsultasi Akademik',
+      model_used: 'Aura Academic AI Engine (Local Fallback)',
+      fallback_reason: reason || null,
+      answer
     };
   }
 

@@ -8,6 +8,7 @@ const AiView = {
   activeTab: 'evaluation', // 'evaluation' | 'chat'
   evaluations: [],
   config: null,
+  isSendingChat: false,
   chatMessages: [
     {
       sender: 'ai',
@@ -15,6 +16,19 @@ const AiView = {
       time: 'Baru saja'
     }
   ],
+
+  escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  },
+
+  scrollChatToBottom() {
+    const area = document.getElementById('chat-scroll-area');
+    if (area) area.scrollTop = area.scrollHeight;
+  },
 
   async render() {
     const container = document.getElementById('view-ai');
@@ -298,18 +312,28 @@ const AiView = {
                 </div>
               ` : ''}
               <div class="max-w-xl rounded-2xl p-3.5 text-xs ${m.sender === 'user' ? 'bg-[#5e6ad2] text-white rounded-tr-none' : 'bg-[#15161e] border border-[#23252a] text-white rounded-tl-none'} space-y-1">
-                <div class="leading-relaxed whitespace-pre-line">${m.text}</div>
-                <span class="text-[9px] text-zinc-300 font-mono block text-right">${m.time}</span>
+                <div class="leading-relaxed whitespace-pre-line">${this.escapeHtml(m.text)}</div>
+                <span class="text-[9px] text-zinc-300 font-mono block text-right">${this.escapeHtml(m.time)}</span>
               </div>
             </div>
           `).join('')}
+          ${this.isSendingChat ? `
+            <div class="flex gap-3 justify-start">
+              <div class="w-8 h-8 rounded-xl bg-[#5e6ad2]/20 border border-[#5e6ad2]/40 flex items-center justify-center text-[#828fff] shrink-0">
+                <i data-lucide="bot" class="w-4 h-4"></i>
+              </div>
+              <div class="max-w-xl rounded-2xl p-3.5 text-xs bg-[#15161e] border border-[#23252a] text-[#8a8f98] rounded-tl-none animate-pulse">
+                Asisten AI sedang menyusun jawaban...
+              </div>
+            </div>
+          ` : ''}
         </div>
 
         <!-- Chat Input Form -->
         <form onsubmit="AiView.handleSendMessage(event)" class="flex gap-2">
-          <input type="text" id="aiChatInput" placeholder="Tanyakan seputar PBO, tugas, jadwal, atau target nilai..." class="flex-1 px-4 py-3 text-xs bg-[#0a0b0e] border border-[#23252a] rounded-xl text-white placeholder-[#8a8f98] focus:border-[#5e6ad2] outline-none">
-          <button type="submit" id="btnSendChat" class="linear-btn-primary px-5 py-3 rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0">
-            <span>Kirim</span>
+          <input type="text" id="aiChatInput" placeholder="Tanyakan seputar PBO, tugas, jadwal, atau target nilai..." ${this.isSendingChat ? 'disabled' : ''} class="flex-1 px-4 py-3 text-xs bg-[#0a0b0e] border border-[#23252a] rounded-xl text-white placeholder-[#8a8f98] focus:border-[#5e6ad2] outline-none disabled:opacity-60">
+          <button type="submit" id="btnSendChat" ${this.isSendingChat ? 'disabled' : ''} class="linear-btn-primary px-5 py-3 rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0 disabled:opacity-60">
+            <span>${this.isSendingChat ? 'Mengirim...' : 'Kirim'}</span>
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
           </button>
         </form>
@@ -364,12 +388,14 @@ const AiView = {
 
   async handleSendMessage(e) {
     e.preventDefault();
+    if (this.isSendingChat) return;
     const input = document.getElementById('aiChatInput');
     const query = input?.value?.trim();
     if (!query) return;
 
     input.value = '';
 
+    const history = this.chatMessages.slice(-8).map(m => ({ sender: m.sender, text: m.text }));
     const now = new Date();
     const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
@@ -379,24 +405,27 @@ const AiView = {
       text: query,
       time: timeStr
     });
+    this.isSendingChat = true;
 
     // Re-render chat container
     const container = document.getElementById('view-ai');
-    if (container) this.renderContent(container);
+    if (container) {
+      this.renderContent(container);
+      this.scrollChatToBottom();
+    }
 
     try {
       const res = await App.api('/ai/consult', {
         method: 'POST',
-        body: JSON.stringify({ query })
+        body: JSON.stringify({ query, history })
       });
 
-      if (res && res.data && res.data.success !== false) {
+      if (res && res.data && res.data.answer) {
         this.chatMessages.push({
           sender: 'ai',
           text: res.data.answer,
           time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
         });
-        if (container) this.renderContent(container);
       }
     } catch (err) {
       this.chatMessages.push({
@@ -404,7 +433,12 @@ const AiView = {
         text: 'Maaf, terjadi kendala saat memproses pertanyaan Anda: ' + err.message,
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
       });
-      if (container) this.renderContent(container);
+    } finally {
+      this.isSendingChat = false;
+      if (container) {
+        this.renderContent(container);
+        this.scrollChatToBottom();
+      }
     }
   },
 
