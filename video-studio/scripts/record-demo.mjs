@@ -65,86 +65,110 @@ async function recordClip(browser, clipName, fn, contextOptions = {}) {
 
 async function main() {
   const browser = await chromium.launch({ headless: true });
-  const storageStatePath = path.join(RAW_DIR, "auth-state.json");
+  const studentStatePath = path.join(RAW_DIR, "student-state.json");
 
   try {
-    // Clip 1: Landing -> Quick Demo Login -> Dashboard -> Aura Score
+    // Clip 1 (~36s): Landing -> Quick Demo Login -> Dashboard -> Aura Score 4 Dimensi
     await recordClip(browser, "clip1", async (page, context) => {
       await page.goto(BASE_URL, { waitUntil: "networkidle" });
-      await sleep(2200);
+      await sleep(3000);
 
-      // Smooth scroll landing slightly to show hero & simulator
-      await page.evaluate(() => window.scrollTo({ top: 380, behavior: "smooth" }));
-      await sleep(2200);
+      await page.evaluate(() => window.scrollTo({ top: 450, behavior: "smooth" }));
+      await sleep(3000);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-      await sleep(1400);
+      await sleep(2000);
 
-      // Click visible Quick Demo Login (Galang) on landing page
       const demoBtn = page.locator('#landing-page-container button[onclick*="galang@aura.ac.id"]').first();
       await demoBtn.click();
       await page.waitForSelector("#app-container", { state: "visible", timeout: 15000 });
+      await sleep(7500);
+
+      await page.evaluate(() => window.scrollTo({ top: 260, behavior: "smooth" }));
       await sleep(4500);
 
-      // Open Aura Score breakdown
       await page.evaluate(() => App.navigate("score"));
-      await sleep(5500);
+      await sleep(8500);
+      await page.evaluate(() => window.scrollTo({ top: 240, behavior: "smooth" }));
+      await sleep(5000);
 
-      await context.storageState({ path: storageStatePath });
+      await context.storageState({ path: studentStatePath });
     });
 
-    // Clip 2: Core features — Focus Timer Pomodoro, Tasks, Grades IPS
+    // Clip 2 (~34s): Tugas & Deadline + Focus Timer Pomodoro
     await recordClip(
       browser,
       "clip2",
       async (page) => {
-        await page.goto(`${BASE_URL}/#dashboard`, { waitUntil: "networkidle" });
+        await page.goto(`${BASE_URL}/#tasks`, { waitUntil: "networkidle" });
         await page.waitForSelector("#app-container", { state: "visible", timeout: 15000 });
-        await sleep(1500);
+        await sleep(6000);
 
-        // 1. Focus Timer Pomodoro
+        await page.evaluate(() => window.scrollTo({ top: 240, behavior: "smooth" }));
+        await sleep(5500);
+
         await page.locator("#nav-timer").click();
         await page.waitForSelector("#timer-btn-start", { state: "visible", timeout: 10000 });
-        await sleep(1800);
+        await sleep(3000);
+
         await page.locator('button[onclick*="TimerView.setDuration(25)"]').click();
-        await sleep(1000);
+        await sleep(2000);
         await page.locator("#timer-btn-start").click();
-        await sleep(4500);
+        await sleep(8000);
         await page.locator("#timer-btn-pause").click();
-        await sleep(1500);
-
-        // 2. Tasks & Deadline Alert
-        await page.locator("#nav-tasks").click();
-        await sleep(4500);
-
-        // 3. Kalkulator IPS & Standar Mutu
-        await page.locator("#nav-grades").click();
         await sleep(5000);
       },
-      { storageState: storageStatePath }
+      { storageState: studentStatePath }
     );
 
-    // Clip 3: AI Chat (#ai) E2E test + response verification + Aura Dashboard
+    // Clip 3 (~36s): Nilai & Evaluasi IPS + Mata Kuliah & Jadwal
     await recordClip(
       browser,
       "clip3",
       async (page) => {
+        await page.goto(`${BASE_URL}/#grades`, { waitUntil: "networkidle" });
+        await page.waitForSelector("#app-container", { state: "visible", timeout: 15000 });
+        await sleep(7000);
+
+        await page.evaluate(() => window.scrollTo({ top: 320, behavior: "smooth" }));
+        await sleep(7000);
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+        await sleep(4000);
+
+        await page.locator("#nav-courses").click();
+        await sleep(8000);
+        await page.evaluate(() => window.scrollTo({ top: 260, behavior: "smooth" }));
+        await sleep(6000);
+      },
+      { storageState: studentStatePath }
+    );
+
+    // Clip 4 (~42s): Diagnosis AI (Evaluasi + AI Chat #ai E2E test) + Docs/ERD
+    await recordClip(
+      browser,
+      "clip4",
+      async (page) => {
         await page.goto(`${BASE_URL}/#ai`, { waitUntil: "networkidle" });
         await page.waitForSelector("#app-container", { state: "visible", timeout: 15000 });
-        await sleep(2000);
+        await sleep(4500);
+
+        // Trigger AI Evaluation if button visible
+        const evalBtn = page.locator("#btn-generate-ai");
+        if (await evalBtn.isVisible().catch(() => false)) {
+          await evalBtn.click();
+          await sleep(4500);
+        }
 
         // Switch to AI Chat tab
         const chatTab = page.locator('button[onclick*="AiView.switchTab(\'chat\')"]');
         await chatTab.click();
         await page.waitForSelector("#aiChatInput", { state: "visible", timeout: 10000 });
-        await sleep(1500);
+        await sleep(2500);
 
-        // Type and send a real prompt to verify AI Chat works
         const prompt = "Jelaskan konsep Polymorphism dan Inheritance dalam PBO Java";
         await page.locator("#aiChatInput").fill(prompt);
-        await sleep(1000);
+        await sleep(1500);
         await page.locator("#btnSendChat").click();
 
-        // Wait for assistant reply inside #chat-scroll-area
         await page.waitForFunction(
           () => {
             const area = document.getElementById("chat-scroll-area");
@@ -155,14 +179,42 @@ async function main() {
           { timeout: 30000 }
         );
         console.log("AI Chat E2E verification: PASSED (response rendered in #chat-scroll-area)");
-        await sleep(6000);
+        await sleep(9000);
 
-        // Return to Dashboard to show updated state
-        await page.locator("#nav-dashboard").click();
-        await sleep(4500);
+        // Show Diagram ERD & Proposal (#nav-docs)
+        await page.locator("#nav-docs").click();
+        await sleep(7000);
+        await page.evaluate(() => window.scrollTo({ top: 300, behavior: "smooth" }));
+        await sleep(5000);
       },
-      { storageState: storageStatePath }
+      { storageState: studentStatePath }
     );
+
+    // Clip 5 (~28s): Admin Mode + Theme Switcher
+    await recordClip(browser, "clip5", async (page) => {
+      await page.goto(BASE_URL, { waitUntil: "networkidle" });
+      await sleep(1500);
+
+      await page.evaluate(() => App.quickDemoLogin("admin@aura.ac.id"));
+      await page.waitForSelector("#app-container", { state: "visible", timeout: 15000 });
+      await sleep(7500);
+
+      const sysBtn = page.locator("#nav-admin-system");
+      if (await sysBtn.isVisible().catch(() => false)) {
+        await sysBtn.click();
+        await sleep(7500);
+      }
+
+      // Cycle theme if theme button exists
+      const themeBtn = page.locator('button[onclick*="ThemeController"]').first();
+      if (await themeBtn.isVisible().catch(() => false)) {
+        await themeBtn.click();
+        await sleep(3000);
+      } else {
+        await sleep(3000);
+      }
+      await sleep(4000);
+    });
   } finally {
     await browser.close();
   }

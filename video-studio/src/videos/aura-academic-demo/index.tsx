@@ -1,7 +1,7 @@
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadJetBrainsMono } from "@remotion/google-fonts/JetBrainsMono";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { AbsoluteFill, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
 import { CtaCollapseMark } from "@/components/remocn/cta-collapse-mark";
 import { FirstLight } from "@/components/remocn/first-light";
 import { focusPull } from "@/components/remocn/focus-pull";
@@ -25,27 +25,26 @@ const BG = "#08090c";
 const ACCENT = "#5e6ad2";
 const INK = "#ffffff";
 
-const AURA_SCORE_SNIPPET = `// controllers/scoreController.js — 4-Dimension Aura Score Engine
-function calculateUserAuraScore(userId) {
-  // 1. Task Completion & On-Time Rate (30%)
-  const completionRatio = (completedCount / tasks.length) * 100;
-  const punctualityRatio = (onTimeCount / Math.max(1, completedCount)) * 100;
-  const taskScore = Math.max(0, Math.min(100,
-    Math.round((completionRatio * 0.6 + punctualityRatio * 0.4) - overduePenalty)
-  ));
+const AI_SERVICE_SNIPPET = `// services/aiService.js — Resilient Gemini + Local Fallback Engine
+static async consultAiAssistant({ query, history, userProfile, academicSummary }) {
+  const cfg = getAiConfig();
+  const apiKey = (cfg.api_key || process.env.GOOGLE_AI_API_KEY || "").trim();
+  if (!apiKey) {
+    return this.generateLocalConsultResponse({ query, userProfile, academicSummary });
+  }
 
-  // 2. Academic Goals Progress (20%) & 3. Study Consistency (25%)
-  const studyScore = Math.min(100, Math.round((totalWeeklyMinutes / 150) * 100));
+  const fastFallbacks = ["gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+  const candidates = [...new Set([cfg.model, ...fastFallbacks].filter(Boolean))];
 
-  // 4. Weighted Final Aura Score (Tasks 30% + Goals 20% + Study 25% + Grades 25%)
-  const totalAura = Math.round(
-    taskScore * 0.30 + goalScore * 0.20 + studyScore * 0.25 + gradeScore * 0.25
-  );
-  return { skor: totalAura, breakdown: { taskScore, goalScore, studyScore, gradeScore } };
+  for (const candidate of candidates) {
+    const answer = await this.callGeminiWithTimeout(candidate, query, history, academicSummary);
+    if (answer) return { success: true, data: { answer, model: candidate } };
+  }
+  return this.generateLocalConsultResponse({ query, userProfile, academicSummary });
 }`;
 
 export const meta = {
-  durationInFrames: 7200,
+  durationInFrames: 14400,
   fps: 60,
   width: 1280,
   height: 720,
@@ -73,25 +72,29 @@ export default function AuraAcademicDemo() {
       }}
     >
       <TransitionSeries>
-        {/* Beat 1: Intro — Brand Reveal (180f @30fps -> 360f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={360}>
-          <FirstLight
-            name="AURA"
-            tagline="One academic platform. Every discipline. Maximum Aura."
-            accent={ACCENT}
-            ink={INK}
-            background={BG}
-            fontFamily={mono.fontFamily}
-          />
+        {/* Beat 1: Intro — Brand Reveal (660f @60fps = 11s) */}
+        <TransitionSeries.Sequence durationInFrames={660}>
+          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat1.mp3")} />
+            <FirstLight
+              name="AURA"
+              tagline="One academic platform. Every discipline. Maximum Aura."
+              accent={ACCENT}
+              ink={INK}
+              background={BG}
+              fontFamily={mono.fontFamily}
+            />
+          </AbsoluteFill>
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
           presentation={focusPull()}
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 2: Intro — Value Prop (210f @30fps -> 420f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={420}>
+        {/* Beat 2: Intro — Value Prop (600f @60fps = 10s) */}
+        <TransitionSeries.Sequence durationInFrames={600}>
           <AbsoluteFill>
+            <Audio src={staticFile("audio/beat2.mp3")} />
             <SceneBackdrop />
             <AbsoluteFill
               style={{
@@ -114,45 +117,19 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 80 })}
         />
 
-        {/* Beat 3: Code Walkthrough (540f @30fps -> 1080f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={1080}>
+        {/* Beat 3: Live Demo 1 — Landing, Demo Login, Dashboard & Aura Score (2160f @60fps = 36s) */}
+        <TransitionSeries.Sequence durationInFrames={2160}>
           <AbsoluteFill>
-            <SceneBackdrop />
-            <AbsoluteFill
-              style={{
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <GlassCodeBlock
-                title="controllers/scoreController.js"
-                code={AURA_SCORE_SNIPPET}
-                width={1080}
-                height={560}
-                fontSize={16}
-                glassColor="rgba(15, 16, 21, 0.82)"
-                staggerFrames={10}
-              />
-            </AbsoluteFill>
-          </AbsoluteFill>
-        </TransitionSeries.Sequence>
-        <TransitionSeries.Transition
-          presentation={pushThrough()}
-          timing={linearTiming({ durationInFrames: 80 })}
-        />
-
-        {/* Beat 4: Live Demo 1 — Auth & Dashboard + Aura Score (840f @30fps -> 1680f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={1680}>
-          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat3.mp3")} />
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
               moves={[
                 { at: 0, x: 0.5, y: 0.5, zoom: 1.0 },
-                { at: 120, x: 0.5, y: 0.35, zoom: 1.12 },
-                { at: 320, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 560, x: 0.72, y: 0.32, zoom: 1.24 },
-                { at: 780, x: 0.5, y: 0.5, zoom: 1.04 },
+                { at: 180, x: 0.5, y: 0.42, zoom: 1.12 },
+                { at: 420, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 720, x: 0.72, y: 0.34, zoom: 1.22 },
+                { at: 1020, x: 0.5, y: 0.5, zoom: 1.03 },
               ]}
               shake={0.05}
             >
@@ -168,18 +145,18 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 5: Live Demo 2 — Pomodoro Timer, Tasks & Kalkulator IPS (900f @30fps -> 1800f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={1800}>
+        {/* Beat 4: Live Demo 2 — Tugas & Deadline + Focus Timer Pomodoro (2040f @60fps = 34s) */}
+        <TransitionSeries.Sequence durationInFrames={2040}>
           <AbsoluteFill>
+            <Audio src={staticFile("audio/beat4.mp3")} />
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
               moves={[
                 { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 180, x: 0.55, y: 0.45, zoom: 1.25 },
-                { at: 450, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 660, x: 0.52, y: 0.42, zoom: 1.18 },
-                { at: 860, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 240, x: 0.54, y: 0.44, zoom: 1.16 },
+                { at: 540, x: 0.56, y: 0.48, zoom: 1.24 },
+                { at: 860, x: 0.5, y: 0.5, zoom: 1.03 },
               ]}
               shake={0.05}
             >
@@ -195,17 +172,19 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 6: Live Demo 3 — AI Chat (#ai) Test & Aura Farming (900f @30fps -> 1800f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={1800}>
+        {/* Beat 5: Live Demo 3 — Nilai & Kalkulator IPS + Mata Kuliah & Jadwal (2160f @60fps = 36s) */}
+        <TransitionSeries.Sequence durationInFrames={2160}>
           <AbsoluteFill>
+            <Audio src={staticFile("audio/beat5.mp3")} />
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
               moves={[
                 { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 160, x: 0.56, y: 0.72, zoom: 1.24 },
-                { at: 420, x: 0.56, y: 0.48, zoom: 1.2 },
-                { at: 720, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 260, x: 0.55, y: 0.45, zoom: 1.18 },
+                { at: 620, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 840, x: 0.54, y: 0.44, zoom: 1.15 },
+                { at: 1020, x: 0.5, y: 0.5, zoom: 1.02 },
               ]}
               shake={0.05}
             >
@@ -221,30 +200,141 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 7: Outro — CTA (294f @30fps -> 588f @60fps) */}
-        <TransitionSeries.Sequence durationInFrames={588}>
-          <CtaCollapseMark
-            theme="dark"
-            accent={ACCENT}
-            ink={INK}
-            background={BG}
-            fontFamily={inter.fontFamily}
-            cta="Level up akademikmu sekarang"
-            url="aura-academic.onrender.com"
-            logo={
-              <span
-                style={{
-                  fontFamily: mono.fontFamily,
-                  fontWeight: 700,
-                  fontSize: 44,
-                  letterSpacing: "0.08em",
-                  color: INK,
-                }}
-              >
-                AURA
-              </span>
-            }
-          />
+        {/* Beat 6: Live Demo 4 — Diagnosis AI, AI Chat (#ai) & Diagram ERD/Docs (2520f @60fps = 42s) */}
+        <TransitionSeries.Sequence durationInFrames={2520}>
+          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat6.mp3")} />
+            <SceneBackdrop />
+            <Stage
+              contentSize={{ width: 1280, height: 720 }}
+              moves={[
+                { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 220, x: 0.56, y: 0.44, zoom: 1.18 },
+                { at: 520, x: 0.56, y: 0.68, zoom: 1.24 },
+                { at: 860, x: 0.56, y: 0.48, zoom: 1.18 },
+                { at: 1140, x: 0.5, y: 0.5, zoom: 1.03 },
+              ]}
+              shake={0.05}
+            >
+              <OffthreadVideo
+                src={staticFile("recordings/clip4.mp4")}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            </Stage>
+          </AbsoluteFill>
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={focusPull()}
+          timing={linearTiming({ durationInFrames: 92 })}
+        />
+
+        {/* Beat 7: Live Demo 5 — Admin Mode & Theme Switcher (1680f @60fps = 28s) */}
+        <TransitionSeries.Sequence durationInFrames={1680}>
+          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat7.mp3")} />
+            <SceneBackdrop />
+            <Stage
+              contentSize={{ width: 1280, height: 720 }}
+              moves={[
+                { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 240, x: 0.52, y: 0.42, zoom: 1.16 },
+                { at: 580, x: 0.5, y: 0.5, zoom: 1.03 },
+              ]}
+              shake={0.05}
+            >
+              <OffthreadVideo
+                src={staticFile("recordings/clip5.mp4")}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            </Stage>
+          </AbsoluteFill>
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={pushThrough()}
+          timing={linearTiming({ durationInFrames: 80 })}
+        />
+
+        {/* Beat 8: Bridge to Code Architecture (420f @60fps = 7s) */}
+        <TransitionSeries.Sequence durationInFrames={420}>
+          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat8_bridge.mp3")} />
+            <SceneBackdrop />
+            <AbsoluteFill
+              style={{
+                justifyContent: "center",
+                alignItems: "center",
+                padding: "0 80px",
+              }}
+            >
+              <KineticCenterBuild
+                text="Di Balik Layar Engine AI"
+                fontSize={58}
+                fontWeight={700}
+                color={INK}
+              />
+            </AbsoluteFill>
+          </AbsoluteFill>
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={pushThrough()}
+          timing={linearTiming({ durationInFrames: 80 })}
+        />
+
+        {/* Beat 9: Code Walkthrough — services/aiService.js (1680f @60fps = 28s) */}
+        <TransitionSeries.Sequence durationInFrames={1680}>
+          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat9_code.mp3")} />
+            <SceneBackdrop />
+            <AbsoluteFill
+              style={{
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <GlassCodeBlock
+                title="services/aiService.js"
+                code={AI_SERVICE_SNIPPET}
+                width={1080}
+                height={560}
+                fontSize={16}
+                glassColor="rgba(15, 16, 21, 0.84)"
+                staggerFrames={10}
+              />
+            </AbsoluteFill>
+          </AbsoluteFill>
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={focusPull()}
+          timing={linearTiming({ durationInFrames: 92 })}
+        />
+
+        {/* Beat 10: Outro — CTA (1272f @60fps = 21.2s) */}
+        <TransitionSeries.Sequence durationInFrames={1272}>
+          <AbsoluteFill>
+            <Audio src={staticFile("audio/beat10_outro.mp3")} />
+            <CtaCollapseMark
+              theme="dark"
+              accent={ACCENT}
+              ink={INK}
+              background={BG}
+              fontFamily={inter.fontFamily}
+              cta="Level up akademikmu sekarang"
+              url="aura-academic.onrender.com"
+              logo={
+                <span
+                  style={{
+                    fontFamily: mono.fontFamily,
+                    fontWeight: 700,
+                    fontSize: 44,
+                    letterSpacing: "0.08em",
+                    color: INK,
+                  }}
+                >
+                  AURA
+                </span>
+              }
+            />
+          </AbsoluteFill>
         </TransitionSeries.Sequence>
       </TransitionSeries>
     </AbsoluteFill>

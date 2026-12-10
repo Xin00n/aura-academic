@@ -70,13 +70,13 @@ jobs:
       matrix:
         include:
           - chunk: "0"
-            frames: "0-1799"
+            frames: "0-3599"
           - chunk: "1"
-            frames: "1800-3599"
+            frames: "3600-7199"
           - chunk: "2"
-            frames: "3600-5399"
+            frames: "7200-10799"
           - chunk: "3"
-            frames: "5400-7199"
+            frames: "10800-14399"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
