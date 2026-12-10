@@ -2,3 +2,7 @@ node_modules/
 .env
 *.sqlite
 *.log
+video-studio/node_modules/
+video-studio/out/
+video-studio/tmp-recordings/
+video-studio/public/recordings/

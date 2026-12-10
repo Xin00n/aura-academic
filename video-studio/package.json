@@ -1,0 +1,26 @@
+{
+  "name": "aura-video-studio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "typecheck": "tsc --noEmit",
+    "record": "node scripts/record-demo.mjs",
+    "render": "remotion render aura-academic-demo out/aura-academic-demo.mp4 --gl=swangle --fps=60"
+  },
+  "dependencies": {
+    "@paper-design/shaders-react": "^0.0.71",
+    "@remotion/cli": "^4.0.549",
+    "@remotion/google-fonts": "^4.0.549",
+    "@remotion/transitions": "^4.0.549",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.51.0",
+    "typescript": "^5.7.3"
+  }
+}

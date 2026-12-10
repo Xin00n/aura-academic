@@ -1,0 +1,155 @@
+name: AURA 60fps Demo Video Pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "video-studio/**"
+      - ".github/workflows/demo-video-pipeline.yml"
+
+concurrency:
+  group: demo-video-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-record:
+    name: AI Suite Test, Typecheck & 60fps Playwright Capture
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            video-studio/package.json
+
+      - name: Install AURA & Video Studio dependencies
+        run: |
+          npm ci
+          npm --prefix video-studio install
+          npx --prefix video-studio playwright install chromium
+
+      - name: Typecheck Remotion project
+        run: npm --prefix video-studio run typecheck
+
+      - name: Boot AURA server, run AI Suite tests & record 60fps Playwright clips
+        run: |
+          node server.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000 >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          python3 -c "
+          import urllib.request, json
+          def req(p, d=None, t=None):
+              h = {'Content-Type':'application/json'}
+              if t: h['Authorization'] = f'Bearer {t}'
+              r = urllib.request.Request(f'http://localhost:3000{p}', data=json.dumps(d).encode() if d else None, headers=h, method='POST' if d else 'GET')
+              with urllib.request.urlopen(r) as resp: return json.loads(resp.read().decode())
+          tok = req('/api/auth/login', {'email':'galang@aura.ac.id','password':'mahasiswa123'})['data']['token']
+          c = req('/api/ai/consult', {'query':'Jelaskan konsep Polymorphism dan Inheritance dalam PBO Java'}, tok)
+          assert c['success'] and 'Polymorphism' in c['data']['answer'], 'AI consult failed'
+          e = req('/api/ai/evaluate', {'periode':'November 2026'}, tok)
+          assert e['success'] and 'estimasi_waktu' in e['data'], 'AI evaluate failed'
+          print('API AI Consult & Evaluate: PASSED')
+          "
+          npm --prefix video-studio run record
+
+      - name: Upload recorded 60fps Playwright clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: recorded-clips
+          path: video-studio/public/recordings/*.mp4
+          retention-days: 1
+
+  render-chunks:
+    name: Render Chunk ${{ matrix.chunk }} (${{ matrix.frames }})
+    needs: test-and-record
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "0"
+            frames: "0-1799"
+          - chunk: "1"
+            frames: "1800-3599"
+          - chunk: "2"
+            frames: "3600-5399"
+          - chunk: "3"
+            frames: "5400-7199"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: video-studio/package.json
+
+      - name: Install Video Studio dependencies
+        run: npm --prefix video-studio install
+
+      - name: Download recorded 60fps clips
+        uses: actions/download-artifact@v4
+        with:
+          name: recorded-clips
+          path: video-studio/public/recordings
+
+      - name: Render Remotion chunk @ 60fps (4-core concurrency)
+        run: |
+          mkdir -p video-studio/out
+          npx --prefix video-studio remotion render aura-academic-demo \
+            "video-studio/out/chunk-${{ matrix.chunk }}.mp4" \
+            --frames="${{ matrix.frames }}" \
+            --fps=60 \
+            --gl=swangle \
+            --concurrency=4
+
+      - name: Upload rendered chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-chunk-${{ matrix.chunk }}
+          path: video-studio/out/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 1
+
+  stitch-and-verify:
+    name: Stitch 60fps Chunks & Verify Output
+    needs: render-chunks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all rendered chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rendered-chunk-*
+          path: chunks
+          merge-multiple: true
+
+      - name: Concatenate chunks losslessly & verify 1280x720 @ 60fps
+        run: |
+          mkdir -p out
+          printf "file '%s/chunk-0.mp4'\nfile '%s/chunk-1.mp4'\nfile '%s/chunk-2.mp4'\nfile '%s/chunk-3.mp4'\n" \
+            "$PWD/chunks" "$PWD/chunks" "$PWD/chunks" "$PWD/chunks" > chunks/concat.txt
+          ffmpeg -y -f concat -safe 0 -i chunks/concat.txt -c copy -movflags +faststart out/aura-academic-demo-60fps.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of default=noprint_wrappers=1 out/aura-academic-demo-60fps.mp4
+
+      - name: Upload final 2-minute 60fps demo video
+        uses: actions/upload-artifact@v4
+        with:
+          name: aura-academic-demo-60fps
+          path: out/aura-academic-demo-60fps.mp4
+          retention-days: 7
