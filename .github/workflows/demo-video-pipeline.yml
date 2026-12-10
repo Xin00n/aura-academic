@@ -29,11 +29,12 @@ jobs:
             package-lock.json
             video-studio/package.json
 
-      - name: Install AURA & Video Studio dependencies
+      - name: Install ffmpeg, AURA & Video Studio dependencies
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm ci
           npm --prefix video-studio install
-          npx --prefix video-studio playwright install chromium
+          npx --prefix video-studio playwright install chromium --with-deps
 
       - name: Typecheck Remotion project
         run: npm --prefix video-studio run typecheck
@@ -127,6 +128,7 @@ jobs:
 
       - name: Concatenate chunks losslessly & verify 1280x720 @ 60fps
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           mkdir -p out
           printf "file '%s/chunk-0.mp4'\nfile '%s/chunk-1.mp4'\nfile '%s/chunk-2.mp4'\nfile '%s/chunk-3.mp4'\n" \
             "$PWD/chunks" "$PWD/chunks" "$PWD/chunks" "$PWD/chunks" > chunks/concat.txt
