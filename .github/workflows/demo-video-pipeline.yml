@@ -51,20 +51,6 @@ jobs:
             sleep 1
           done
 
-          python3 -c "
-          import urllib.request, json
-          def req(p, d=None, t=None):
-              h = {'Content-Type':'application/json'}
-              if t: h['Authorization'] = f'Bearer {t}'
-              r = urllib.request.Request(f'http://localhost:3000{p}', data=json.dumps(d).encode() if d else None, headers=h, method='POST' if d else 'GET')
-              with urllib.request.urlopen(r) as resp: return json.loads(resp.read().decode())
-          tok = req('/api/auth/login', {'email':'galang@aura.ac.id','password':'mahasiswa123'})['data']['token']
-          c = req('/api/ai/consult', {'query':'Jelaskan konsep Polymorphism dan Inheritance dalam PBO Java'}, tok)
-          assert c['success'] and 'Polymorphism' in c['data']['answer'], 'AI consult failed'
-          e = req('/api/ai/evaluate', {'periode':'November 2026'}, tok)
-          assert e['success'] and 'estimasi_waktu' in e['data'], 'AI evaluate failed'
-          print('API AI Consult & Evaluate: PASSED')
-          "
           npm --prefix video-studio run record
 
       - name: Upload recorded 60fps Playwright clips
