@@ -1,7 +1,17 @@
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadJetBrainsMono } from "@remotion/google-fonts/JetBrainsMono";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile } from "remotion";
+import type React from "react";
+import {
+  AbsoluteFill,
+  Audio,
+  Easing,
+  OffthreadVideo,
+  Sequence,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
 import { CtaCollapseMark } from "@/components/remocn/cta-collapse-mark";
 import { FirstLight } from "@/components/remocn/first-light";
 import { focusPull } from "@/components/remocn/focus-pull";
@@ -46,8 +56,8 @@ static async consultAiAssistant({ query, history, userProfile, academicSummary }
 export const meta = {
   durationInFrames: 14400,
   fps: 60,
-  width: 1280,
-  height: 720,
+  width: 1920,
+  height: 1080,
 };
 
 const SceneBackdrop = () => (
@@ -59,6 +69,139 @@ const SceneBackdrop = () => (
       swirl={0.08}
       style={{ opacity: 0.55 }}
     />
+  </AbsoluteFill>
+);
+
+interface Keyframe2D {
+  at: number; // frame at 60fps
+  scale: number;
+  x?: number; // percentage shift (-50..50)
+  y?: number;
+}
+
+const CameraZoom2D: React.FC<{
+  keyframes: Keyframe2D[];
+  children: React.ReactNode;
+}> = ({ keyframes, children }) => {
+  const frame = useCurrentFrame();
+  const times = keyframes.map((k) => k.at);
+  const scales = keyframes.map((k) => k.scale);
+  const xs = keyframes.map((k) => k.x ?? 0);
+  const ys = keyframes.map((k) => k.y ?? 0);
+
+  const scale = interpolate(frame, times, scales, {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const tx = interpolate(frame, times, xs, {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+  const ty = interpolate(frame, times, ys, {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.inOut(Easing.cubic),
+  });
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        overflow: "hidden",
+        transform: `scale(${scale}) translate(${tx}%, ${ty}%)`,
+        transformOrigin: "center center",
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+const BrowserWindowFrame: React.FC<{
+  url: string;
+  children: React.ReactNode;
+}> = ({ url, children }) => (
+  <AbsoluteFill
+    style={{
+      justifyContent: "center",
+      alignItems: "center",
+      padding: "48px 72px",
+    }}
+  >
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        borderRadius: 18,
+        overflow: "hidden",
+        border: "1px solid rgba(255,255,255,0.12)",
+        background: "#0f1015",
+        boxShadow:
+          "0 30px 90px rgba(0,0,0,0.75), 0 0 0 1px rgba(94,106,210,0.18)",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <div
+        style={{
+          height: 44,
+          background: "#15161e",
+          borderBottom: "1px solid rgba(255,255,255,0.08)",
+          display: "flex",
+          alignItems: "center",
+          padding: "0 18px",
+          gap: 10,
+          shrink: 0,
+        }}
+      >
+        <div style={{ display: "flex", gap: 8 }}>
+          <span
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: "50%",
+              background: "#ff5f57",
+            }}
+          />
+          <span
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: "50%",
+              background: "#febc2e",
+            }}
+          />
+          <span
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: "50%",
+              background: "#28c840",
+            }}
+          />
+        </div>
+        <div
+          style={{
+            marginLeft: 14,
+            padding: "5px 16px",
+            borderRadius: 8,
+            background: "rgba(255,255,255,0.05)",
+            border: "1px solid rgba(255,255,255,0.06)",
+            fontFamily: mono.fontFamily,
+            fontSize: 13,
+            color: "#9ca3af",
+          }}
+        >
+          {url}
+        </div>
+      </div>
+      <div style={{ flex: 1, overflow: "hidden", position: "relative" }}>
+        {children}
+      </div>
+    </div>
   </AbsoluteFill>
 );
 
@@ -86,6 +229,7 @@ export default function AuraAcademicDemo() {
               ink={INK}
               background="transparent"
               fontFamily={mono.fontFamily}
+              scale={1.35}
             />
           </AbsoluteFill>
         </TransitionSeries.Sequence>
@@ -105,12 +249,12 @@ export default function AuraAcademicDemo() {
               style={{
                 justifyContent: "center",
                 alignItems: "center",
-                padding: "0 80px",
+                padding: "0 120px",
               }}
             >
               <KineticCenterBuild
                 text="Level Up Akademik & Farm Aura"
-                fontSize={58}
+                fontSize={80}
                 fontWeight={700}
                 color={INK}
               />
@@ -122,7 +266,7 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 80 })}
         />
 
-        {/* Beat 3: Live Demo 1 — Landing, Demo Login, Dashboard & Aura Score (2160f @60fps = 36s) */}
+        {/* Beat 3: Live Demo 1 — Full-bleed crisp 1080p Landing, Demo Login, Dashboard & Aura Score */}
         <TransitionSeries.Sequence durationInFrames={2160}>
           <AbsoluteFill>
             <Sequence from={30}>
@@ -134,23 +278,20 @@ export default function AuraAcademicDemo() {
             <Sequence from={1230}>
               <Audio src={staticFile("audio/beat3_c_score.mp3")} />
             </Sequence>
-            <SceneBackdrop />
-            <Stage
-              contentSize={{ width: 1280, height: 720 }}
-              moves={[
-                { at: 0, x: 0.5, y: 0.5, zoom: 1.0 },
-                { at: 180, x: 0.5, y: 0.42, zoom: 1.12 },
-                { at: 420, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 720, x: 0.72, y: 0.34, zoom: 1.22 },
-                { at: 1020, x: 0.5, y: 0.5, zoom: 1.03 },
+            <CameraZoom2D
+              keyframes={[
+                { at: 0, scale: 1.0, x: 0, y: 0 },
+                { at: 300, scale: 1.05, x: 0, y: -2 },
+                { at: 600, scale: 1.0, x: 0, y: 0 },
+                { at: 1320, scale: 1.12, x: -4, y: 3 },
+                { at: 2040, scale: 1.0, x: 0, y: 0 },
               ]}
-              shake={0.05}
             >
               <OffthreadVideo
                 src={staticFile("recordings/clip1.mp4")}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
-            </Stage>
+            </CameraZoom2D>
           </AbsoluteFill>
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
@@ -158,7 +299,7 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 4: Live Demo 2 — Tugas & Deadline + Focus Timer Pomodoro (2040f @60fps = 34s) */}
+        {/* Beat 4: Live Demo 2 — Browser Window Frame: Tasks & Pomodoro Timer */}
         <TransitionSeries.Sequence durationInFrames={2040}>
           <AbsoluteFill>
             <Sequence from={30}>
@@ -168,21 +309,21 @@ export default function AuraAcademicDemo() {
               <Audio src={staticFile("audio/beat4_b_timer.mp3")} />
             </Sequence>
             <SceneBackdrop />
-            <Stage
-              contentSize={{ width: 1280, height: 720 }}
-              moves={[
-                { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 240, x: 0.54, y: 0.44, zoom: 1.16 },
-                { at: 540, x: 0.56, y: 0.48, zoom: 1.24 },
-                { at: 860, x: 0.5, y: 0.5, zoom: 1.03 },
-              ]}
-              shake={0.05}
-            >
-              <OffthreadVideo
-                src={staticFile("recordings/clip2.mp4")}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            </Stage>
+            <BrowserWindowFrame url="https://aura-academic.onrender.com/#timer">
+              <CameraZoom2D
+                keyframes={[
+                  { at: 0, scale: 1.0, x: 0, y: 0 },
+                  { at: 480, scale: 1.06, x: -2, y: 1 },
+                  { at: 960, scale: 1.14, x: -3, y: 0 },
+                  { at: 1860, scale: 1.0, x: 0, y: 0 },
+                ]}
+              >
+                <OffthreadVideo
+                  src={staticFile("recordings/clip2.mp4")}
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </CameraZoom2D>
+            </BrowserWindowFrame>
           </AbsoluteFill>
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
@@ -190,7 +331,7 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 5: Live Demo 3 — Nilai & Kalkulator IPS + Mata Kuliah & Jadwal (2160f @60fps = 36s) */}
+        {/* Beat 5: Live Demo 3 — Signature 3D Stage shot: Nilai IPS & Mata Kuliah */}
         <TransitionSeries.Sequence durationInFrames={2160}>
           <AbsoluteFill>
             <Sequence from={30}>
@@ -201,15 +342,15 @@ export default function AuraAcademicDemo() {
             </Sequence>
             <SceneBackdrop />
             <Stage
-              contentSize={{ width: 1280, height: 720 }}
+              contentSize={{ width: 1920, height: 1080 }}
               moves={[
-                { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 0, x: 0.5, y: 0.5, zoom: 1.04 },
                 { at: 260, x: 0.55, y: 0.45, zoom: 1.18 },
-                { at: 620, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 840, x: 0.54, y: 0.44, zoom: 1.15 },
-                { at: 1020, x: 0.5, y: 0.5, zoom: 1.02 },
+                { at: 620, x: 0.5, y: 0.5, zoom: 1.04 },
+                { at: 840, x: 0.54, y: 0.44, zoom: 1.16 },
+                { at: 1020, x: 0.5, y: 0.5, zoom: 1.04 },
               ]}
-              shake={0.05}
+              shake={0.04}
             >
               <OffthreadVideo
                 src={staticFile("recordings/clip3.mp4")}
@@ -223,7 +364,7 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 6: Live Demo 4 — Diagnosis AI, AI Chat (#ai) & Diagram ERD/Docs (2520f @60fps = 42s) */}
+        {/* Beat 6: Live Demo 4 — Full-bleed crisp 1080p AI Eval, AI Chat (#ai) & Docs */}
         <TransitionSeries.Sequence durationInFrames={2520}>
           <AbsoluteFill>
             <Sequence from={30}>
@@ -235,23 +376,20 @@ export default function AuraAcademicDemo() {
             <Sequence from={1740}>
               <Audio src={staticFile("audio/beat6_c_docs.mp3")} />
             </Sequence>
-            <SceneBackdrop />
-            <Stage
-              contentSize={{ width: 1280, height: 720 }}
-              moves={[
-                { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 220, x: 0.56, y: 0.44, zoom: 1.18 },
-                { at: 520, x: 0.56, y: 0.68, zoom: 1.24 },
-                { at: 860, x: 0.56, y: 0.48, zoom: 1.18 },
-                { at: 1140, x: 0.5, y: 0.5, zoom: 1.03 },
+            <CameraZoom2D
+              keyframes={[
+                { at: 0, scale: 1.0, x: 0, y: 0 },
+                { at: 500, scale: 1.06, x: -3, y: 2 },
+                { at: 900, scale: 1.14, x: -4, y: -6 },
+                { at: 1500, scale: 1.1, x: -3, y: -2 },
+                { at: 2200, scale: 1.0, x: 0, y: 0 },
               ]}
-              shake={0.05}
             >
               <OffthreadVideo
                 src={staticFile("recordings/clip4.mp4")}
                 style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
-            </Stage>
+            </CameraZoom2D>
           </AbsoluteFill>
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
@@ -259,7 +397,7 @@ export default function AuraAcademicDemo() {
           timing={linearTiming({ durationInFrames: 92 })}
         />
 
-        {/* Beat 7: Live Demo 5 — Admin Mode & Theme Switcher (1680f @60fps = 28s) */}
+        {/* Beat 7: Live Demo 5 — Floating Card Inset: Admin Mode & Theme Switcher */}
         <TransitionSeries.Sequence durationInFrames={1680}>
           <AbsoluteFill>
             <Sequence from={30}>
@@ -269,20 +407,35 @@ export default function AuraAcademicDemo() {
               <Audio src={staticFile("audio/beat7_b_theme.mp3")} />
             </Sequence>
             <SceneBackdrop />
-            <Stage
-              contentSize={{ width: 1280, height: 720 }}
-              moves={[
-                { at: 0, x: 0.5, y: 0.5, zoom: 1.02 },
-                { at: 240, x: 0.52, y: 0.42, zoom: 1.16 },
-                { at: 580, x: 0.5, y: 0.5, zoom: 1.03 },
-              ]}
-              shake={0.05}
-            >
-              <OffthreadVideo
-                src={staticFile("recordings/clip5.mp4")}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-            </Stage>
+            <AbsoluteFill style={{ padding: "44px 64px" }}>
+              <div
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: 22,
+                  overflow: "hidden",
+                  border: "1px solid rgba(94, 106, 210, 0.35)",
+                  boxShadow: "0 30px 90px rgba(0,0,0,0.7)",
+                }}
+              >
+                <CameraZoom2D
+                  keyframes={[
+                    { at: 0, scale: 1.0, x: 0, y: 0 },
+                    { at: 600, scale: 1.08, x: -2, y: 2 },
+                    { at: 1400, scale: 1.02, x: 0, y: 0 },
+                  ]}
+                >
+                  <OffthreadVideo
+                    src={staticFile("recordings/clip5.mp4")}
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                </CameraZoom2D>
+              </div>
+            </AbsoluteFill>
           </AbsoluteFill>
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition
@@ -301,12 +454,12 @@ export default function AuraAcademicDemo() {
               style={{
                 justifyContent: "center",
                 alignItems: "center",
-                padding: "0 80px",
+                padding: "0 120px",
               }}
             >
               <KineticCenterBuild
                 text="Di Balik Layar Engine AI"
-                fontSize={58}
+                fontSize={80}
                 fontWeight={700}
                 color={INK}
               />
@@ -334,10 +487,10 @@ export default function AuraAcademicDemo() {
               <GlassCodeBlock
                 title="services/aiService.js"
                 code={AI_SERVICE_SNIPPET}
-                width={1080}
-                height={560}
-                fontSize={16}
-                glassColor="rgba(15, 16, 21, 0.84)"
+                width={1540}
+                height={780}
+                fontSize={22}
+                glassColor="rgba(15, 16, 21, 0.86)"
                 staggerFrames={10}
               />
             </AbsoluteFill>
@@ -360,6 +513,7 @@ export default function AuraAcademicDemo() {
               ink={INK}
               background={BG}
               fontFamily={inter.fontFamily}
+              scale={1.35}
               cta="Level up akademikmu sekarang"
               url="aura-academic.onrender.com"
               logo={
@@ -367,7 +521,7 @@ export default function AuraAcademicDemo() {
                   style={{
                     fontFamily: mono.fontFamily,
                     fontWeight: 700,
-                    fontSize: 44,
+                    fontSize: 56,
                     letterSpacing: "0.08em",
                     color: INK,
                   }}

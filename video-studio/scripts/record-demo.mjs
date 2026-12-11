@@ -26,7 +26,7 @@ function transcode60fps(inputWebm, outputMp4) {
       "-pix_fmt",
       "yuv420p",
       "-crf",
-      "16",
+      "12",
       "-preset",
       "fast",
       "-an",
@@ -41,10 +41,10 @@ async function recordClip(browser, clipName, fn, contextOptions = {}) {
   fs.mkdirSync(clipTmpDir, { recursive: true });
 
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
+    viewport: { width: 1920, height: 1080 },
     recordVideo: {
       dir: clipTmpDir,
-      size: { width: 1280, height: 720 },
+      size: { width: 1920, height: 1080 },
     },
     ...contextOptions,
   });

@@ -151,7 +151,7 @@ jobs:
           path: chunks
           merge-multiple: true
 
-      - name: Concatenate chunks losslessly & verify 1280x720 @ 60fps
+      - name: Concatenate chunks losslessly & verify 1920x1080 @ 60fps
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           mkdir -p out
