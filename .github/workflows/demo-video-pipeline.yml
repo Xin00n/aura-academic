@@ -70,13 +70,37 @@ jobs:
       matrix:
         include:
           - chunk: "0"
-            frames: "0-3599"
+            frames: "0-899"
           - chunk: "1"
-            frames: "3600-7199"
+            frames: "900-1799"
           - chunk: "2"
-            frames: "7200-10799"
+            frames: "1800-2699"
           - chunk: "3"
-            frames: "10800-14399"
+            frames: "2700-3599"
+          - chunk: "4"
+            frames: "3600-4499"
+          - chunk: "5"
+            frames: "4500-5399"
+          - chunk: "6"
+            frames: "5400-6299"
+          - chunk: "7"
+            frames: "6300-7199"
+          - chunk: "8"
+            frames: "7200-8099"
+          - chunk: "9"
+            frames: "8100-8999"
+          - chunk: "10"
+            frames: "9000-9899"
+          - chunk: "11"
+            frames: "9900-10799"
+          - chunk: "12"
+            frames: "10800-11699"
+          - chunk: "13"
+            frames: "11700-12599"
+          - chunk: "14"
+            frames: "12600-13499"
+          - chunk: "15"
+            frames: "13500-14399"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -131,8 +155,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           mkdir -p out
-          printf "file '%s/chunk-0.mp4'\nfile '%s/chunk-1.mp4'\nfile '%s/chunk-2.mp4'\nfile '%s/chunk-3.mp4'\n" \
-            "$PWD/chunks" "$PWD/chunks" "$PWD/chunks" "$PWD/chunks" > chunks/concat.txt
+          for i in $(seq 0 15); do
+            echo "file '$PWD/chunks/chunk-$i.mp4'" >> chunks/concat.txt
+          done
           ffmpeg -y -f concat -safe 0 -i chunks/concat.txt -c copy -movflags +faststart out/aura-academic-demo-60fps.mp4
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,nb_frames,duration -of default=noprint_wrappers=1 out/aura-academic-demo-60fps.mp4
 

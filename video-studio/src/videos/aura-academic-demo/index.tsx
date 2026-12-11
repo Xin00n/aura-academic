@@ -1,7 +1,7 @@
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadJetBrainsMono } from "@remotion/google-fonts/JetBrainsMono";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { CtaCollapseMark } from "@/components/remocn/cta-collapse-mark";
 import { FirstLight } from "@/components/remocn/first-light";
 import { focusPull } from "@/components/remocn/focus-pull";
@@ -75,13 +75,16 @@ export default function AuraAcademicDemo() {
         {/* Beat 1: Intro — Brand Reveal (660f @60fps = 11s) */}
         <TransitionSeries.Sequence durationInFrames={660}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat1.mp3")} />
+            <SceneBackdrop />
+            <Sequence from={40}>
+              <Audio src={staticFile("audio/beat1_intro.mp3")} />
+            </Sequence>
             <FirstLight
               name="AURA"
               tagline="One academic platform. Every discipline. Maximum Aura."
               accent={ACCENT}
               ink={INK}
-              background={BG}
+              background="transparent"
               fontFamily={mono.fontFamily}
             />
           </AbsoluteFill>
@@ -94,7 +97,9 @@ export default function AuraAcademicDemo() {
         {/* Beat 2: Intro — Value Prop (600f @60fps = 10s) */}
         <TransitionSeries.Sequence durationInFrames={600}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat2.mp3")} />
+            <Sequence from={25}>
+              <Audio src={staticFile("audio/beat2_value.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <AbsoluteFill
               style={{
@@ -120,7 +125,15 @@ export default function AuraAcademicDemo() {
         {/* Beat 3: Live Demo 1 — Landing, Demo Login, Dashboard & Aura Score (2160f @60fps = 36s) */}
         <TransitionSeries.Sequence durationInFrames={2160}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat3.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat3_a_landing.mp3")} />
+            </Sequence>
+            <Sequence from={510}>
+              <Audio src={staticFile("audio/beat3_b_dashboard.mp3")} />
+            </Sequence>
+            <Sequence from={1230}>
+              <Audio src={staticFile("audio/beat3_c_score.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
@@ -148,7 +161,12 @@ export default function AuraAcademicDemo() {
         {/* Beat 4: Live Demo 2 — Tugas & Deadline + Focus Timer Pomodoro (2040f @60fps = 34s) */}
         <TransitionSeries.Sequence durationInFrames={2040}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat4.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat4_a_tasks.mp3")} />
+            </Sequence>
+            <Sequence from={750}>
+              <Audio src={staticFile("audio/beat4_b_timer.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
@@ -175,7 +193,12 @@ export default function AuraAcademicDemo() {
         {/* Beat 5: Live Demo 3 — Nilai & Kalkulator IPS + Mata Kuliah & Jadwal (2160f @60fps = 36s) */}
         <TransitionSeries.Sequence durationInFrames={2160}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat5.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat5_a_grades.mp3")} />
+            </Sequence>
+            <Sequence from={1140}>
+              <Audio src={staticFile("audio/beat5_b_courses.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
@@ -203,7 +226,15 @@ export default function AuraAcademicDemo() {
         {/* Beat 6: Live Demo 4 — Diagnosis AI, AI Chat (#ai) & Diagram ERD/Docs (2520f @60fps = 42s) */}
         <TransitionSeries.Sequence durationInFrames={2520}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat6.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat6_a_eval.mp3")} />
+            </Sequence>
+            <Sequence from={720}>
+              <Audio src={staticFile("audio/beat6_b_chat.mp3")} />
+            </Sequence>
+            <Sequence from={1740}>
+              <Audio src={staticFile("audio/beat6_c_docs.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
@@ -231,7 +262,12 @@ export default function AuraAcademicDemo() {
         {/* Beat 7: Live Demo 5 — Admin Mode & Theme Switcher (1680f @60fps = 28s) */}
         <TransitionSeries.Sequence durationInFrames={1680}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat7.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat7_a_admin.mp3")} />
+            </Sequence>
+            <Sequence from={900}>
+              <Audio src={staticFile("audio/beat7_b_theme.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <Stage
               contentSize={{ width: 1280, height: 720 }}
@@ -257,7 +293,9 @@ export default function AuraAcademicDemo() {
         {/* Beat 8: Bridge to Code Architecture (420f @60fps = 7s) */}
         <TransitionSeries.Sequence durationInFrames={420}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat8_bridge.mp3")} />
+            <Sequence from={20}>
+              <Audio src={staticFile("audio/beat8_bridge.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <AbsoluteFill
               style={{
@@ -283,7 +321,9 @@ export default function AuraAcademicDemo() {
         {/* Beat 9: Code Walkthrough — services/aiService.js (1680f @60fps = 28s) */}
         <TransitionSeries.Sequence durationInFrames={1680}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat9_code.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat9_code.mp3")} />
+            </Sequence>
             <SceneBackdrop />
             <AbsoluteFill
               style={{
@@ -311,7 +351,9 @@ export default function AuraAcademicDemo() {
         {/* Beat 10: Outro — CTA (1272f @60fps = 21.2s) */}
         <TransitionSeries.Sequence durationInFrames={1272}>
           <AbsoluteFill>
-            <Audio src={staticFile("audio/beat10_outro.mp3")} />
+            <Sequence from={30}>
+              <Audio src={staticFile("audio/beat10_outro.mp3")} />
+            </Sequence>
             <CtaCollapseMark
               theme="dark"
               accent={ACCENT}
