@@ -154,7 +154,7 @@ const BrowserWindowFrame: React.FC<{
           alignItems: "center",
           padding: "0 18px",
           gap: 10,
-          shrink: 0,
+          flexShrink: 0,
         }}
       >
         <div style={{ display: "flex", gap: 8 }}>
